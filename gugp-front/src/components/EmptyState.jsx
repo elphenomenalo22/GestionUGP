@@ -21,7 +21,7 @@ export default function EmptyState({ icon: Icon, title, description, action }) {
         </motion.div>
       ) : null}
       <div>
-        <p className="font-display text-lg font-semibold text-ink">{title}</p>
+        <p className="text-base font-bold tracking-[-0.01em] text-ink">{title}</p>
         {description ? <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {action ? <div className="mt-2">{action}</div> : null}

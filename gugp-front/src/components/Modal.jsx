@@ -88,7 +88,7 @@ export default function Modal({ open, onClose, title, children, width = 'max-w-m
               className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface px-5 py-4 max-sm:touch-none"
               onPointerDown={startDrag}
             >
-              <h2 id={titleId} className="font-display text-[1.25rem] font-semibold tracking-[-0.01em] text-ink">
+              <h2 id={titleId} className="text-[1.1rem] font-bold tracking-[-0.015em] text-ink">
                 {title}
               </h2>
               <button

@@ -1,18 +1,16 @@
 @import "tailwindcss";
-@import "@fontsource-variable/public-sans";
-@import "@fontsource-variable/source-serif-4";
-@import "@fontsource-variable/source-serif-4/wght-italic.css";
+@import "@fontsource-variable/inter";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
 /*
  * Identité visuelle G-UGP : République togolaise.
  * Couleurs du drapeau en aplats (aucun dégradé décoratif), papier chaud,
- * typographie institutionnelle (Public Sans) et titres éditoriaux (Source Serif).
+ * typographie unique Inter, sobre et lisible.
  */
 @theme {
-  --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Encre : noir légèrement verdi */
@@ -106,7 +104,7 @@ html {
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'ss01', 'cv11';
+  font-feature-settings: 'cv11', 'ss03', 'cv05';
 }
 
 body {
@@ -133,12 +131,11 @@ body {
     letter-spacing: -0.012em;
   }
 
-  /* Titres de page : serif éditoriale */
+  /* Titres de page */
   h1 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.022em;
-    font-optical-sizing: auto;
+    font-weight: 700;
+    letter-spacing: -0.028em;
   }
 
   :focus-visible {

@@ -131,7 +131,7 @@ export default function Catalogue() {
                 <h2 className="mt-3 line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug text-ink">{a.designation}</h2>
                 <div className="mt-4 flex items-end justify-between gap-2">
                   <p className="text-xs text-muted">
-                    <span className={`font-display text-[1.7rem] font-semibold leading-none tabular ${cfg.color}`}>{a.stock}</span> {uniteLabel(a.stock, a.unite)}
+                    <span className={`text-[1.7rem] font-bold leading-none tabular ${cfg.color}`}>{a.stock}</span> {uniteLabel(a.stock, a.unite)}
                   </p>
                   <StatusPill config={cfg} size="sm" />
                 </div>

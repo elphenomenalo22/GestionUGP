@@ -38,9 +38,11 @@ function sendToUser(userId, event) {
 function pushContent(event) {
   if (event.type === 'demande.created') {
     return {
-      title: 'Nouvelle expression de besoin',
+      title: 'Nouvelle expression de besoin à traiter',
       body: `${event.demandeurNom} · ${event.numero} · ${event.programmeNom}`,
-      url: '/gestion/demandes',
+      url: event.demandeId ? `/gestion/demandes/${event.demandeId}` : '/gestion/demandes',
+      tag: `demande-${event.demandeId || event.numero}`,
+      requireInteraction: true,
     }
   }
   if (event.type === 'stock.depleted') {
@@ -48,34 +50,57 @@ function pushContent(event) {
       title: 'Rupture de stock',
       body: `${event.designation} n'a plus de stock disponible.`,
       url: '/gestion/alertes',
+      tag: `rupture-${event.designation}`,
+    }
+  }
+  if (event.type === 'test') {
+    return {
+      title: 'Notifications G-UGP activées',
+      body: 'Vous serez alerté ici de chaque nouvelle expression de besoin, même application fermée.',
+      url: '/gestion/tableau-de-bord',
+      tag: 'test',
     }
   }
   return null
 }
 
-async function sendPushToUser(userId, event) {
-  if (!process.env.VAPID_PUBLIC_KEY) return
+export function pushConfigured() {
+  return Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY)
+}
+
+// Envoie une notification push à tous les appareils abonnés de l'utilisateur.
+// urgency « high » : remise immédiate, y compris sur un téléphone en veille.
+// TTL 24 h : si l'appareil est éteint, la notification arrive à son réveil.
+// Renvoie le nombre d'envois réussis et échoués.
+export async function sendPushToUser(userId, event) {
+  const result = { sent: 0, failed: 0, subscriptions: 0 }
+  if (!pushConfigured()) return result
   const content = pushContent(event)
-  if (!content) return
+  if (!content) return result
 
   const subscriptions = await prisma.pushSubscription.findMany({ where: { userId } })
+  result.subscriptions = subscriptions.length
   await Promise.all(
     subscriptions.map(async (sub) => {
       try {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-          JSON.stringify(content)
+          JSON.stringify(content),
+          { TTL: 86400, urgency: 'high' }
         )
+        result.sent++
       } catch (err) {
+        result.failed++
         if (err.statusCode === 404 || err.statusCode === 410) {
           // Abonnement expiré ou révoqué côté navigateur : on le retire.
           await prisma.pushSubscription.delete({ where: { id: sub.id } }).catch(() => {})
         } else {
-          console.error('[push] échec envoi :', err.message)
+          console.error('[push] échec envoi :', err.statusCode || '', err.message)
         }
       }
     })
   )
+  return result
 }
 
 // Notifie tous les gestionnaires actifs qui gèrent ce programme — pas les

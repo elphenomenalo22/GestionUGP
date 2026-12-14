@@ -54,7 +54,7 @@ function StatCard({ label, value, suffix, href, icon: Icon, tone }) {
           <p className="text-[0.72rem] font-semibold uppercase leading-snug tracking-[0.08em]">{label}</p>
           <Icon size={17} strokeWidth={1.75} className="shrink-0 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:text-ink" aria-hidden="true" />
         </div>
-        <p className="flex items-end justify-between font-display text-[2.4rem] font-semibold leading-none tracking-[-0.03em] text-ink tabular">
+        <p className="flex items-end justify-between text-[2.4rem] font-bold leading-none tracking-[-0.03em] text-ink tabular">
           <span>
             {formatNumber(animated)}
             {suffix ? <span className="ml-1 font-sans text-xs font-medium tracking-normal text-muted">{suffix}</span> : null}
@@ -156,13 +156,13 @@ export default function Dashboard() {
                       />
                     </span>
                   </>,
-                  <em key="e" className="font-normal italic text-muted">
+                  <em key="e" className="not-italic text-muted">
                     attend{enAttente.length > 1 ? 'ent' : ''} votre décision.
                   </em>,
                 ]}
               />
             ) : (
-              <MaskLines lines={['Tout est à jour.', <em key="e" className="font-normal italic text-muted">Aucune demande en attente.</em>]} />
+              <MaskLines lines={['Tout est à jour.', <em key="e" className="not-italic text-muted">Aucune demande en attente.</em>]} />
             )}
           </h1>
           <motion.p
@@ -204,7 +204,7 @@ export default function Dashboard() {
         <section className="animate-fade-up rounded-lg border border-line bg-surface p-5 shadow-soft lg:col-span-3 sm:p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">Mouvements de stock</h2>
+              <h2 className="text-lg font-bold tracking-[-0.015em] text-ink">Mouvements de stock</h2>
               <p className="text-xs text-muted">Entrées et sorties par mois</p>
             </div>
             <div className="flex items-center gap-4 text-xs text-muted">
@@ -234,7 +234,7 @@ export default function Dashboard() {
         {/* ---------- Demandes en attente ---------- */}
         <section className="animate-fade-up rounded-lg border border-line bg-surface p-5 shadow-soft lg:col-span-2 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">Demandes en attente</h2>
+            <h2 className="text-lg font-bold tracking-[-0.015em] text-ink">Demandes en attente</h2>
             <Link to="/gestion/demandes" className="flex items-center gap-0.5 text-xs font-semibold text-vert hover:text-vert-2">
               Tout voir <ChevronRight size={14} aria-hidden="true" />
             </Link>
@@ -276,7 +276,7 @@ export default function Dashboard() {
       {/* ---------- Alertes ---------- */}
       <section className="animate-fade-up mt-6 rounded-lg [animation-delay:200ms] border border-line bg-surface p-5 shadow-soft sm:p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">Articles en alerte de seuil</h2>
+          <h2 className="text-lg font-bold tracking-[-0.015em] text-ink">Articles en alerte de seuil</h2>
           <Link to="/gestion/alertes" className="flex items-center gap-0.5 text-xs font-semibold text-vert hover:text-vert-2">
             Voir toutes les alertes <ChevronRight size={14} aria-hidden="true" />
           </Link>

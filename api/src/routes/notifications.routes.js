@@ -2,7 +2,7 @@ import { Router } from 'express'
 import jwt from 'jsonwebtoken'
 import { prisma } from '../db.js'
 import { requireAuth, requireRole, requirePasswordChanged } from '../middleware/auth.js'
-import { registerClient, unregisterClient } from '../lib/notifications.js'
+import { registerClient, unregisterClient, pushConfigured, sendPushToUser } from '../lib/notifications.js'
 
 const router = Router()
 
@@ -60,6 +60,21 @@ router.delete('/subscribe', requireAuth, requirePasswordChanged, requireRole('ge
   if (!endpoint) return res.status(400).json({ message: 'endpoint requis.' })
   await prisma.pushSubscription.deleteMany({ where: { endpoint, userId: req.user.id } })
   res.json({ ok: true })
+})
+
+// État des alertes hors application pour le gestionnaire connecté.
+router.get('/status', requireAuth, requirePasswordChanged, requireRole('gestionnaire'), async (req, res) => {
+  const subscriptions = await prisma.pushSubscription.count({ where: { userId: req.user.id } })
+  res.json({ pushConfigured: pushConfigured(), subscriptions })
+})
+
+// Envoie une notification de test sur tous les appareils abonnés du gestionnaire.
+router.post('/test', requireAuth, requirePasswordChanged, requireRole('gestionnaire'), async (req, res) => {
+  if (!pushConfigured()) {
+    return res.status(503).json({ message: "Les notifications push ne sont pas configurées sur le serveur (clés VAPID manquantes)." })
+  }
+  const result = await sendPushToUser(req.user.id, { type: 'test' })
+  res.json(result)
 })
 
 export default router

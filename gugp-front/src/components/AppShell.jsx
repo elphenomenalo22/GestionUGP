@@ -5,7 +5,7 @@ import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import { ease } from './motionPresets'
 
-export default function AppShell({ items, roleLabel, alertHref, alertCount, pendingHref, pendingCount, before }) {
+export default function AppShell({ items, roleLabel, alertHref, alertCount, pendingHref, pendingCount, before, actions }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
 
@@ -29,6 +29,7 @@ export default function AppShell({ items, roleLabel, alertHref, alertCount, pend
           alertCount={alertCount}
           pendingHref={pendingHref}
           pendingCount={pendingCount}
+          actions={actions}
           onMenu={() => setMenuOpen(true)}
         />
         <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">

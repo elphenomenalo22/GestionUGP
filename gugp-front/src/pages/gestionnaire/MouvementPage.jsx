@@ -121,7 +121,7 @@ export default function MouvementPage({ type }) {
             <span className={`flex h-10 w-10 items-center justify-center rounded-md ${cfg.iconTone}`}>
               <Icon size={19} aria-hidden="true" />
             </span>
-            <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">{cfg.formTitle}</h2>
+            <h2 className="text-base font-bold tracking-[-0.01em] text-ink">{cfg.formTitle}</h2>
           </div>
 
           <div className="space-y-4">
@@ -203,7 +203,7 @@ export default function MouvementPage({ type }) {
 
         <section className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft lg:col-span-3">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
-            <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">{cfg.histTitle}</h2>
+            <h2 className="text-base font-bold tracking-[-0.01em] text-ink">{cfg.histTitle}</h2>
             <span className="rounded-full bg-paper-2 px-2.5 py-0.5 text-xs font-semibold tabular text-muted">{historique.length}</span>
           </div>
           {historique.length === 0 ? (

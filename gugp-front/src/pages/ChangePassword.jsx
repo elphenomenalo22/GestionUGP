@@ -52,7 +52,7 @@ export default function ChangePassword() {
   return (
     <AuthLayout
       eyebrow="Sécurité du compte"
-      title={['Un accès personnel,', <em key="e" className="font-normal italic text-jaune">bien protégé.</em>]}
+      title={['Un accès personnel,', <em key="e" className="not-italic text-jaune">bien protégé.</em>]}
       text="Choisissez un mot de passe d'au moins 8 caractères, que vous n'utilisez nulle part ailleurs."
     >
         {!forced ? (
@@ -66,7 +66,7 @@ export default function ChangePassword() {
         <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-vert">
           {forced ? 'Première connexion' : 'Mon compte'}
         </p>
-        <h2 className="mt-2 font-display text-[2rem] font-semibold leading-tight tracking-[-0.02em] text-ink">Changer de mot de passe</h2>
+        <h2 className="mt-2 text-[2rem] font-bold leading-tight tracking-[-0.02em] text-ink">Changer de mot de passe</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           {forced
             ? 'Pour des raisons de sécurité, vous devez choisir un nouveau mot de passe avant de continuer.'

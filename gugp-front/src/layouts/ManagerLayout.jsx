@@ -15,6 +15,7 @@ import { useAppData } from '../context/AppDataContext'
 import { stockLevel } from '../utils/status'
 import AppShell from '../components/AppShell'
 import NotificationCenter from '../components/NotificationCenter'
+import PushControl from '../components/PushControl'
 
 export default function ManagerLayout() {
   const { currentUser, loading } = useAuth()
@@ -51,6 +52,7 @@ export default function ManagerLayout() {
       pendingHref="/gestion/demandes?statut=en_attente"
       pendingCount={pendingCount}
       before={<NotificationCenter />}
+      actions={<PushControl />}
     />
   )
 }

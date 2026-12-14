@@ -16,7 +16,7 @@ export default function NotFound() {
         </motion.div>
         <p className="mt-10 font-mono text-sm text-vert">Erreur 404</p>
         <h1 className="mt-3 max-w-3xl text-5xl font-semibold leading-[1.02] text-ink sm:text-7xl">
-          <MaskLines lines={['Cette page', <em key="e" className="font-normal italic text-muted">n’existe pas.</em>]} delay={0.1} />
+          <MaskLines lines={['Cette page', <em key="e" className="not-italic text-muted">n’existe pas.</em>]} delay={0.1} />
         </h1>
         <motion.p
           className="mt-6 max-w-md text-[0.95rem] leading-relaxed text-muted"

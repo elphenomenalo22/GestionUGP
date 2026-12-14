@@ -31,7 +31,7 @@ function RollingCount({ value }) {
   )
 }
 
-export default function Topbar({ title, alertHref, alertCount, pendingHref, pendingCount, onMenu }) {
+export default function Topbar({ title, alertHref, alertCount, pendingHref, pendingCount, actions, onMenu }) {
   const { currentUser } = useAuth()
   const prenom = currentUser?.nom?.split(' ')[0]
   const todayRaw = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -60,6 +60,7 @@ export default function Topbar({ title, alertHref, alertCount, pendingHref, pend
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        {actions}
         {pendingHref ? (
           <Link
             to={pendingHref}

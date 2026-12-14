@@ -14,6 +14,7 @@ import {
   ChevronUp,
   TriangleAlert,
   FolderKanban,
+  BellRing,
   MousePointerClick,
 } from 'lucide-react'
 import { uniteLabel } from '../../utils/format'
@@ -256,7 +257,7 @@ function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, se
             </AnimatePresence>
           </motion.div>
           <div>
-            <h2 className="font-display text-xl font-semibold leading-tight tracking-[-0.01em] text-ink">Ma demande</h2>
+            <h2 className="text-lg font-bold leading-tight tracking-[-0.015em] text-ink">Ma demande</h2>
             <p className="text-xs text-muted">
               {lignes.length === 0 ? (
                 'Aucun article'
@@ -423,6 +424,7 @@ export default function NouvelleDemande() {
   const [submitError, setSubmitError] = useState('')
   const [cartOpen, setCartOpen] = useState(false)
   const [pendingProgramme, setPendingProgramme] = useState(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [announce, setAnnounce] = useState('')
   const [flights, setFlights] = useState([])
   const [bump, setBump] = useState(0)
@@ -570,15 +572,26 @@ export default function NouvelleDemande() {
       return
     }
 
+    // Récapitulatif à valider avant l'envoi définitif.
+    setCartOpen(false)
+    setConfirmOpen(true)
+  }
+
+  async function confirmSubmit() {
+    if (submitting) return
     setSubmitting(true)
+    setSubmitError('')
     try {
       const demande = await addDemande({ demandeurId: currentUser.id, lignes, motif })
+      setConfirmOpen(false)
       navigate(`/app/mes-demandes/${demande.id}`)
     } catch (err) {
       setSubmitError(err.message || "La demande n'a pas pu être envoyée. Réessayez.")
       setSubmitting(false)
     }
   }
+
+  const programmeCourant = programmes.find((p) => p.id === programmeId)
 
   const cartProps = {
     lignes,
@@ -837,6 +850,84 @@ export default function NouvelleDemande() {
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setPendingProgramme(null)}>Annuler</Button>
           <Button variant="primary" onClick={() => applyProgrammeChange(pendingProgramme)}>Changer de programme</Button>
+        </div>
+      </Modal>
+
+      {/* ---------- Confirmation d'envoi ---------- */}
+      <Modal
+        open={confirmOpen}
+        onClose={() => {
+          if (!submitting) setConfirmOpen(false)
+        }}
+        title="Confirmer l'envoi de la demande"
+        width="max-w-lg"
+      >
+        <p className="text-sm leading-relaxed text-muted">
+          Vérifiez votre expression de besoin. Une fois envoyée, elle ne peut plus être modifiée.
+        </p>
+
+        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line text-sm">
+          <div className="bg-paper px-3 py-2.5">
+            <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-muted">Programme</dt>
+            <dd className="mt-0.5 font-semibold text-ink">{programmeCourant?.nom || '-'}</dd>
+          </div>
+          <div className="bg-paper px-3 py-2.5">
+            <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-muted">Total</dt>
+            <dd className="mt-0.5 font-semibold text-ink tabular">
+              {plural(lignes.length, 'article')} · {plural(totalUnites, 'unité')}
+            </dd>
+          </div>
+        </dl>
+
+        <ul className="scroll-thin mt-3 max-h-56 divide-y divide-line overflow-y-auto rounded-md border border-line">
+          {lignes.map((l, i) => {
+            const article = findArticle(l.articleId)
+            if (!article) return null
+            return (
+              <motion.li
+                key={l.articleId}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.35, ease: ease.out, delay: 0.1 + i * 0.04 }}
+                className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-ink">{article.designation}</span>
+                  <span className="block font-mono text-[0.7rem] text-muted">{article.reference}</span>
+                </span>
+                <span className="shrink-0 font-semibold tabular text-ink">
+                  {l.quantite} <span className="font-normal text-muted">{uniteLabel(l.quantite, article.unite)}</span>
+                </span>
+              </motion.li>
+            )
+          })}
+        </ul>
+
+        {motif.trim() ? (
+          <div className="mt-3 border-l-[3px] border-line pl-3 text-sm">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-muted">Motif</p>
+            <p className="mt-0.5 text-ink">{motif}</p>
+          </div>
+        ) : null}
+
+        <p className="mt-4 flex items-start gap-2 bg-vert-bg px-3 py-2.5 text-xs leading-relaxed text-vert-2">
+          <BellRing size={15} className="mt-px shrink-0" aria-hidden="true" />
+          Le gestionnaire du programme sera alerté immédiatement (notification et e-mail). Vous n'avez pas besoin de le prévenir.
+        </p>
+
+        {submitError ? (
+          <p role="alert" className="mt-3 flex items-start gap-1.5 border-l-[3px] border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+            <TriangleAlert size={14} className="mt-px shrink-0" aria-hidden="true" /> {submitError}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={() => setConfirmOpen(false)} disabled={submitting}>
+            Revenir à la demande
+          </Button>
+          <Button variant="vert" icon={Send} loading={submitting} onClick={confirmSubmit} autoFocus>
+            {submitting ? 'Envoi en cours…' : "Confirmer l'envoi"}
+          </Button>
         </div>
       </Modal>
 

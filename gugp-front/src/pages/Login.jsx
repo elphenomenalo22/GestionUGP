@@ -51,7 +51,7 @@ export default function Login() {
   return (
     <AuthLayout
       eyebrow="Gestion des stocks · UGP-BOAD"
-      title={['Le bien public,', <em key="e" className="font-normal italic text-jaune">géré avec rigueur.</em>]}
+      title={['Le bien public,', <em key="e" className="not-italic text-jaune">géré avec rigueur.</em>]}
       text={
         <ul className="space-y-3 border-t border-white/15 pt-5">
           {points.map(([n, t]) => (
@@ -67,7 +67,7 @@ export default function Login() {
       <Stagger delay={0.45}>
         <Item>
           <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-vert">Espace sécurisé</p>
-          <h2 className="mt-2 font-display text-[2.1rem] font-semibold leading-tight tracking-[-0.02em] text-ink">Connexion</h2>
+          <h2 className="mt-2 text-[2.1rem] font-bold leading-tight tracking-[-0.02em] text-ink">Connexion</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             Utilisez les identifiants transmis par votre administrateur.
           </p>

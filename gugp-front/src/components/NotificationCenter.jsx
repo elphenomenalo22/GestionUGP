@@ -6,13 +6,14 @@ import { ClipboardList, PackageX, X, BellRing } from 'lucide-react'
 import { getToken } from '../api/httpClient'
 import { useAppData } from '../context/AppDataContext'
 import { playNotificationSound } from '../utils/notificationSound'
-import { pushSupported, subscribeToPush } from '../utils/pushSubscription'
+import { pushPermission, enablePush as requestPush, syncPushSubscription, subscribeToPush } from '../utils/pushSubscription'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4010/api'
 const AUTO_DISMISS_MS = 15000
 // Vérification de secours : si le flux temps réel est coupé (mise en veille
 // du serveur, réseau mobile…), les nouvelles demandes arrivent quand même.
 const POLL_MS = 45000
+const PROMPT_SNOOZE_KEY = 'gugp_push_prompt_snooze'
 const BASE_TITLE = 'G-UGP - Gestion des stocks et expressions de besoins'
 
 /**
@@ -33,11 +34,23 @@ export default function NotificationCenter() {
   const refreshRef = useRef({ refreshDemandes, refreshArticles })
   const [showPrompt, setShowPrompt] = useState(() => {
     try {
-      return pushSupported() && Notification.permission === 'default' && !sessionStorage.getItem('gugp_push_prompt_dismissed')
+      const snoozed = Number(localStorage.getItem(PROMPT_SNOOZE_KEY) || 0)
+      return pushPermission() === 'default' && Date.now() > snoozed
     } catch {
       return false
     }
   })
+
+  // Autorisation déjà accordée : on ré-enregistre l'abonnement à chaque
+  // ouverture, pour que les alertes hors application ne se perdent jamais.
+  useEffect(() => {
+    syncPushSubscription().catch((err) => console.error('Synchronisation des notifications impossible :', err))
+    const onMessage = (e) => {
+      if (e.data?.type === 'push-resubscribe') subscribeToPush().catch(() => {})
+    }
+    navigator.serviceWorker?.addEventListener('message', onMessage)
+    return () => navigator.serviceWorker?.removeEventListener('message', onMessage)
+  }, [])
 
   useEffect(() => {
     refreshRef.current = { refreshDemandes, refreshArticles }
@@ -56,19 +69,19 @@ export default function NotificationCenter() {
 
   async function enablePush() {
     setShowPrompt(false)
-    const permission = await Notification.requestPermission()
-    if (permission === 'granted') {
-      try {
-        await subscribeToPush()
-      } catch (err) {
-        console.error('Abonnement aux notifications push impossible :', err)
-      }
+    try {
+      await requestPush()
+      window.dispatchEvent(new Event('gugp-push-changed'))
+    } catch (err) {
+      console.error('Abonnement aux notifications push impossible :', err)
     }
   }
 
   function dismissPrompt() {
     try {
-      sessionStorage.setItem('gugp_push_prompt_dismissed', '1')
+      // L'invite reviendra dans 24 h : sans notifications, le gestionnaire
+      // ne serait prévenu que s'il a l'application ouverte (ou par e-mail).
+      localStorage.setItem(PROMPT_SNOOZE_KEY, String(Date.now() + 24 * 3600 * 1000))
     } catch {
       /* stockage indisponible : on masque simplement l'invite */
     }
@@ -191,9 +204,9 @@ export default function NotificationCenter() {
             <BellRing size={17} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-ink">Être alerté des nouvelles demandes ?</p>
+            <p className="text-sm font-semibold text-ink">Activez les alertes de nouvelles demandes</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
-              Recevez une notification dès qu'une expression de besoin est soumise, même quand l'application est fermée.
+              Sans cela, vous n'êtes prévenu que lorsque l'application est ouverte. Avec, une notification s'affiche sur votre ordinateur ou téléphone même application fermée.
             </p>
             <div className="mt-2.5 flex gap-2">
               <button onClick={enablePush} className="rounded-md bg-vert px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-vert-2">
