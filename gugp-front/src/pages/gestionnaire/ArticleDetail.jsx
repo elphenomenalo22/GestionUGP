@@ -40,21 +40,21 @@ export default function ArticleDetail() {
       />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-line bg-surface shadow-soft px-4 py-3">
+        <div className="rounded-lg border border-line bg-surface shadow-soft px-4 py-3">
           <p className="text-xs text-muted">Stock actuel</p>
           <p className="mt-1 text-lg font-semibold tabular text-ink">{article.stock} {article.unite.toLowerCase()}</p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface shadow-soft px-4 py-3">
+        <div className="rounded-lg border border-line bg-surface shadow-soft px-4 py-3">
           <p className="text-xs text-muted">Seuil minimum</p>
           <p className="mt-1 text-lg font-semibold tabular text-ink">{article.seuil} {article.unite.toLowerCase()}</p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface shadow-soft px-4 py-3">
+        <div className="rounded-lg border border-line bg-surface shadow-soft px-4 py-3">
           <p className="text-xs text-muted">Niveau</p>
           <div className="mt-1.5">
             {article.statut === 'disponible' ? <StatusPill config={stockLevelConfig[level]} size="sm" /> : <span className="text-sm text-muted">-</span>}
           </div>
         </div>
-        <div className="rounded-2xl border border-line bg-surface shadow-soft px-4 py-3">
+        <div className="rounded-lg border border-line bg-surface shadow-soft px-4 py-3">
           <p className="text-xs text-muted">Statut</p>
           <div className="mt-1.5">
             <StatusPill config={articleStatusConfig[article.statut]} size="sm" />
@@ -63,15 +63,15 @@ export default function ArticleDetail() {
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-surface shadow-soft px-4 py-3">
+        <div className="rounded-lg border border-line bg-surface shadow-soft px-4 py-3">
           <p className="text-xs text-muted">Catégorie</p>
           <p className="mt-1 text-sm text-ink">{article.categorie}</p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface shadow-soft px-4 py-3">
+        <div className="rounded-lg border border-line bg-surface shadow-soft px-4 py-3">
           <p className="text-xs text-muted">Programme</p>
           <p className="mt-1 text-sm text-ink">{programme?.nom || '-'}</p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface shadow-soft px-4 py-3">
+        <div className="rounded-lg border border-line bg-surface shadow-soft px-4 py-3">
           <p className="text-xs text-muted">Créé le</p>
           <p className="mt-1 text-sm text-ink">{formatDate(article.dateCreation)}</p>
         </div>
@@ -80,11 +80,11 @@ export default function ArticleDetail() {
       <div className="mt-6">
         <p className="mb-2.5 text-sm font-medium text-ink">Mouvements de stock ({mouvementsArticle.length})</p>
         {mouvementsArticle.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-ink/15 bg-surface/50 px-4 py-6 text-center text-sm text-muted">
+          <p className="rounded-lg border border-dashed border-ink/15 bg-surface/50 px-4 py-6 text-center text-sm text-muted">
             Aucun mouvement enregistré pour cet article.
           </p>
         ) : (
-          <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+          <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-muted">
@@ -118,11 +118,11 @@ export default function ArticleDetail() {
       <div className="mt-6">
         <p className="mb-2.5 text-sm font-medium text-ink">Expressions de besoin sur cet article ({demandeursArticle.length})</p>
         {demandeursArticle.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-ink/15 bg-surface/50 px-4 py-6 text-center text-sm text-muted">
+          <p className="rounded-lg border border-dashed border-ink/15 bg-surface/50 px-4 py-6 text-center text-sm text-muted">
             Aucune demande n'a encore porté sur cet article.
           </p>
         ) : (
-          <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+          <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-muted">
@@ -150,7 +150,7 @@ export default function ArticleDetail() {
                         <StatusPill config={demandeStatusConfig[demande.statut]} size="sm" />
                       </td>
                       <td className="px-5 py-3 text-right">
-                        <Link to={`/gestion/demandes/${demande.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-gold">
+                        <Link to={`/gestion/demandes/${demande.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-vert">
                           Détail <ChevronRight size={13} />
                         </Link>
                       </td>

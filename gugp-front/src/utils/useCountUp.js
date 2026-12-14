@@ -16,7 +16,7 @@ export function useCountUp(target, duration = 900) {
     let raf
     const start = performance.now()
     const tick = (now) => {
-      const t = Math.min(1, (now - start) / duration)
+      const t = Math.min(1, Math.max(0, (now - start) / duration))
       const eased = 1 - Math.pow(1 - t, 3)
       const v = Math.round(from + (target - from) * eased)
       currentRef.current = v

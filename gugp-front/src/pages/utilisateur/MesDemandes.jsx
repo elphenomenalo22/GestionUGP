@@ -46,7 +46,7 @@ export default function MesDemandes() {
           description="Les expressions de besoin que vous soumettez apparaîtront dans cette liste."
         />
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[700px]">
               <thead>
@@ -78,14 +78,14 @@ export default function MesDemandes() {
                           <Link
                             to={`/bon/${d.id}`}
                             target="_blank"
-                            className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-gold"
+                            className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-vert"
                           >
                             <FileCheck2 size={14} /> Bon
                           </Link>
                         ) : null}
                         <Link
                           to={`/app/mes-demandes/${d.id}`}
-                          className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-gold"
+                          className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-vert"
                         >
                           Détail <ChevronRight size={15} />
                         </Link>

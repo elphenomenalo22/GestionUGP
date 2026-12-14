@@ -77,7 +77,7 @@ export default function Programmes() {
         title="Programmes"
         description="Rattachez les articles et le stock à un programme, et déterminez qui peut y gérer le stock ou y soumettre des expressions de besoin."
         actions={
-          <Button variant="gold" icon={Plus} onClick={openCreate}>
+          <Button variant="vert" icon={Plus} onClick={openCreate}>
             Nouveau programme
           </Button>
         }
@@ -86,7 +86,7 @@ export default function Programmes() {
       {programmes.length === 0 ? (
         <EmptyState icon={FolderKanban} title="Aucun programme" description="Créez le premier programme pour commencer à y rattacher des articles." />
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[700px]">
               <thead>
@@ -141,7 +141,7 @@ export default function Programmes() {
               required
               value={form.nom}
               onChange={(e) => setForm({ ...form, nom: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
             />
           </div>
           <div>
@@ -150,7 +150,7 @@ export default function Programmes() {
               value={form.code}
               onChange={(e) => setForm({ ...form, code: e.target.value })}
               placeholder="Ex. PURS"
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
             />
           </div>
           {formError ? <p className="text-sm text-danger">{formError}</p> : null}
@@ -158,7 +158,7 @@ export default function Programmes() {
             <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>
               Annuler
             </Button>
-            <Button type="submit" variant="gold">
+            <Button type="submit" variant="vert">
               Enregistrer
             </Button>
           </div>
@@ -173,7 +173,7 @@ export default function Programmes() {
               <select
                 value={addUserId}
                 onChange={(e) => setAddUserId(e.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
               >
                 <option value="">Choisir un compte</option>
                 {candidats.map((u) => (
@@ -195,7 +195,7 @@ export default function Programmes() {
             ) : (
               <ul className="space-y-1.5">
                 {gestionnairesAssignes.map((m) => (
-                  <li key={m.userId} className="flex items-center justify-between rounded-xl border border-line bg-paper px-3 py-2.5 text-sm">
+                  <li key={m.userId} className="flex items-center justify-between rounded-md border border-line bg-paper px-3 py-2.5 text-sm">
                     <span className="text-ink">{m.user.nom}</span>
                     <button onClick={() => handleRemoveMembre(m.userId)} className="flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger-bg hover:text-danger" aria-label={`Retirer ${m.user.nom}`}>
                       <X size={14} />
@@ -213,7 +213,7 @@ export default function Programmes() {
             ) : (
               <ul className="space-y-1.5">
                 {utilisateursAssignes.map((m) => (
-                  <li key={m.userId} className="flex items-center justify-between rounded-xl border border-line bg-paper px-3 py-2.5 text-sm">
+                  <li key={m.userId} className="flex items-center justify-between rounded-md border border-line bg-paper px-3 py-2.5 text-sm">
                     <span className="text-ink">{m.user.nom}</span>
                     <button onClick={() => handleRemoveMembre(m.userId)} className="flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger-bg hover:text-danger" aria-label={`Retirer ${m.user.nom}`}>
                       <X size={14} />

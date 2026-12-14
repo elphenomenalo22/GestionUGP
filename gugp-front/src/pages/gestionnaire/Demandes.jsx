@@ -74,7 +74,7 @@ export default function Demandes() {
       />
 
       {actionError ? (
-        <p role="alert" className="animate-scale-in mb-4 flex items-start gap-2 rounded-xl border border-danger/25 bg-danger-bg px-4 py-3 text-sm font-medium text-danger">
+        <p role="alert" className="animate-scale-in mb-4 flex items-start gap-2 rounded-md border border-danger/25 bg-danger-bg px-4 py-3 text-sm font-medium text-danger">
           <TriangleAlert size={16} className="mt-px shrink-0" aria-hidden="true" /> {actionError}
         </p>
       ) : null}
@@ -82,7 +82,7 @@ export default function Demandes() {
       {visible.length === 0 ? (
         <EmptyState icon={ClipboardCheck} title="Rien à traiter ici" description="Les demandes correspondant à ce filtre apparaîtront dans cette liste." />
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[700px]">
               <thead>
@@ -120,7 +120,7 @@ export default function Demandes() {
                                 onClick={() => handleApprove(d.id)}
                                 disabled={busyId === d.id}
                                 aria-label={`Approuver ${d.numero}`}
-                                className="inline-flex h-8 items-center gap-1 rounded-lg bg-ok px-2.5 text-xs font-semibold text-white shadow-[0_4px_12px_-4px_rgb(22_121_74/0.6)] transition-transform hover:-translate-y-px active:scale-95 disabled:opacity-60"
+                                className="inline-flex h-8 items-center gap-1 rounded-lg bg-ok px-2.5 text-xs font-semibold text-white transition-transform hover:-translate-y-px active:scale-95 disabled:opacity-60"
                               >
                                 {busyId === d.id ? <LoaderCircle size={13} className="animate-spin" aria-hidden="true" /> : <Check size={13} strokeWidth={2.75} aria-hidden="true" />} Approuver
                               </button>
@@ -134,7 +134,7 @@ export default function Demandes() {
                               </button>
                             </>
                           ) : null}
-                          <Link to={`/gestion/demandes/${d.id}`} aria-label={`Détail de ${d.numero}`} className="inline-flex h-8 items-center gap-0.5 rounded-lg px-2 text-xs font-semibold text-ink transition-colors hover:bg-paper-2 hover:text-gold-2">
+                          <Link to={`/gestion/demandes/${d.id}`} aria-label={`Détail de ${d.numero}`} className="inline-flex h-8 items-center gap-0.5 rounded-lg px-2 text-xs font-semibold text-ink transition-colors hover:bg-paper-2 hover:text-vert-2">
                             Détail <ChevronRight size={14} aria-hidden="true" />
                           </Link>
                         </div>
@@ -156,7 +156,7 @@ export default function Demandes() {
           value={motifRejet}
           onChange={(e) => setMotifRejet(e.target.value)}
           placeholder="Ex. quantité demandée supérieure au stock disponible"
-          className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+          className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
         />
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setRejectTarget(null)}>Annuler</Button>

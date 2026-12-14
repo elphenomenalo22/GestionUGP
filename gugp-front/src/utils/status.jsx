@@ -61,7 +61,7 @@ export const articleStatusConfig = {
 }
 
 export const roleConfig = {
-  admin: { label: 'Administrateur', color: 'text-gold-2', dot: 'bg-gold', bg: 'bg-warn-bg' },
+  admin: { label: 'Administrateur', color: 'text-vert-2', dot: 'bg-vert', bg: 'bg-warn-bg' },
   gestionnaire: { label: 'Gestionnaire', color: 'text-ok', dot: 'bg-ok', bg: 'bg-ok-bg' },
   utilisateur: { label: 'Utilisateur', color: 'text-muted', dot: 'bg-muted', bg: 'bg-paper-2' },
 }

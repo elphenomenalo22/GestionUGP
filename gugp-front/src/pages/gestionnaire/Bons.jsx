@@ -17,7 +17,7 @@ export default function Bons() {
       {bons.length === 0 ? (
         <EmptyState icon={FileCheck2} title="Aucun bon pour le moment" description="Un bon est généré automatiquement dès qu'une demande est approuvée." />
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[700px]">
               <thead>

@@ -36,7 +36,7 @@ export default function QuantityStepper({ value, onChange, min = 1, max, label, 
   const atMax = max !== undefined && max !== null && value >= max
 
   return (
-    <div className={`inline-flex ${h} items-stretch overflow-hidden rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgb(20_28_51/0.05)]`}>
+    <div className={`inline-flex ${h} items-stretch overflow-hidden rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgb(15_29_23/0.05)]`}>
       <button
         type="button"
         onClick={() => (value <= min && onDecrementBelowMin ? onDecrementBelowMin() : commit(value - 1))}
@@ -61,7 +61,7 @@ export default function QuantityStepper({ value, onChange, min = 1, max, label, 
             commit(Number(draft))
           }
         }}
-        className={`border-x border-line bg-transparent text-center text-sm font-semibold tabular text-ink !shadow-none focus:bg-gold-bg ${size === 'sm' ? 'w-10' : 'w-12'}`}
+        className={`border-x border-line bg-transparent text-center text-sm font-semibold tabular text-ink !shadow-none focus:bg-vert-bg ${size === 'sm' ? 'w-10' : 'w-12'}`}
       />
       <button
         type="button"

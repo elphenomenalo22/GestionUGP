@@ -91,7 +91,7 @@ export default function Articles() {
         title="Gestion des articles"
         description="Créez, modifiez et désactivez les articles suivis dans le stock."
         actions={
-          <Button variant="gold" icon={Plus} onClick={openCreate}>
+          <Button variant="vert" icon={Plus} onClick={openCreate}>
             Nouvel article
           </Button>
         }
@@ -106,16 +106,16 @@ export default function Articles() {
             placeholder="Rechercher par référence ou désignation"
             type="search"
             aria-label="Rechercher"
-            className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-3 text-sm text-ink shadow-soft placeholder:text-muted"
+            className="h-11 w-full rounded-md border border-line bg-surface pl-10 pr-3 text-sm text-ink shadow-soft placeholder:text-muted"
           />
         </div>
-        <select value={categorie} onChange={(e) => setCategorie(e.target.value)} className="h-11 rounded-xl border border-line bg-surface px-3 text-sm text-ink shadow-soft">
+        <select value={categorie} onChange={(e) => setCategorie(e.target.value)} className="h-11 rounded-md border border-line bg-surface px-3 text-sm text-ink shadow-soft">
           <option>Toutes les catégories</option>
           {categories.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
-        <select value={statut} onChange={(e) => setStatut(e.target.value)} className="h-11 rounded-xl border border-line bg-surface px-3 text-sm text-ink shadow-soft">
+        <select value={statut} onChange={(e) => setStatut(e.target.value)} className="h-11 rounded-md border border-line bg-surface px-3 text-sm text-ink shadow-soft">
           <option value="Tous les statuts">Tous les statuts</option>
           <option value="disponible">Disponible</option>
           <option value="desactive">Désactivé</option>
@@ -125,7 +125,7 @@ export default function Articles() {
       {filtres.length === 0 ? (
         <EmptyState icon={PackageSearch} title="Aucun article ne correspond" description="Modifiez les filtres ou créez un nouvel article." />
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[800px]">
               <thead>
@@ -148,7 +148,7 @@ export default function Articles() {
                     <tr key={a.id} className="border-b border-line last:border-0 hover:bg-paper/60">
                       <td className="whitespace-nowrap px-5 py-3 font-mono text-xs text-muted">{a.reference}</td>
                       <td className="px-5 py-3">
-                        <Link to={`/gestion/articles/${a.id}`} className="font-medium text-ink hover:text-gold">{a.designation}</Link>
+                        <Link to={`/gestion/articles/${a.id}`} className="font-medium text-ink hover:text-vert">{a.designation}</Link>
                         <p className="text-xs text-muted">{a.unite} · créé le {formatDate(a.dateCreation)}</p>
                       </td>
                       <td className="px-5 py-3 text-muted">{findProgramme(a.programmeId)?.nom || '-'}</td>
@@ -196,13 +196,13 @@ export default function Articles() {
               required
               value={form.designation}
               onChange={(e) => setForm({ ...form, designation: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
             />
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted">Programme</label>
             {editing ? (
-              <p className="rounded-xl border border-line bg-paper px-3 py-2.5 text-sm text-muted">
+              <p className="rounded-md border border-line bg-paper px-3 py-2.5 text-sm text-muted">
                 {findProgramme(form.programmeId)?.nom}
               </p>
             ) : (
@@ -210,7 +210,7 @@ export default function Articles() {
                 required
                 value={form.programmeId}
                 onChange={(e) => setForm({ ...form, programmeId: e.target.value })}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
               >
                 <option value="" disabled>Choisir</option>
                 {programmes.map((p) => (
@@ -226,7 +226,7 @@ export default function Articles() {
                 required
                 value={form.categorie}
                 onChange={(e) => setForm({ ...form, categorie: e.target.value })}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
               >
                 <option value="" disabled>Choisir</option>
                 {categories.map((c) => (
@@ -241,7 +241,7 @@ export default function Articles() {
                 placeholder="Paquet, Unité..."
                 value={form.unite}
                 onChange={(e) => setForm({ ...form, unite: e.target.value })}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
               />
             </div>
           </div>
@@ -254,7 +254,7 @@ export default function Articles() {
                 required
                 value={form.stock}
                 onChange={(e) => setForm({ ...form, stock: e.target.value })}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm tabular"
+                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm tabular"
               />
             </div>
             <div>
@@ -265,7 +265,7 @@ export default function Articles() {
                 required
                 value={form.seuil}
                 onChange={(e) => setForm({ ...form, seuil: e.target.value })}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm tabular"
+                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm tabular"
               />
             </div>
           </div>
@@ -274,7 +274,7 @@ export default function Articles() {
             <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>
               Annuler
             </Button>
-            <Button type="submit" variant="gold">
+            <Button type="submit" variant="vert">
               Enregistrer
             </Button>
           </div>

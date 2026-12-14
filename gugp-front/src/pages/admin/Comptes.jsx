@@ -131,7 +131,7 @@ export default function Comptes() {
         title="Comptes utilisateurs"
         description="Créez les comptes, attribuez les rôles et gérez l'accès à l'application."
         actions={
-          <Button variant="gold" icon={Plus} onClick={openCreate}>
+          <Button variant="vert" icon={Plus} onClick={openCreate}>
             Nouveau compte
           </Button>
         }
@@ -146,10 +146,10 @@ export default function Comptes() {
             placeholder="Rechercher par nom ou e-mail"
             type="search"
             aria-label="Rechercher"
-            className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-3 text-sm text-ink shadow-soft placeholder:text-muted"
+            className="h-11 w-full rounded-md border border-line bg-surface pl-10 pr-3 text-sm text-ink shadow-soft placeholder:text-muted"
           />
         </div>
-        <select value={role} onChange={(e) => setRole(e.target.value)} className="h-11 rounded-xl border border-line bg-surface px-3 text-sm text-ink shadow-soft">
+        <select value={role} onChange={(e) => setRole(e.target.value)} className="h-11 rounded-md border border-line bg-surface px-3 text-sm text-ink shadow-soft">
           <option>Tous les rôles</option>
           {roles.map((r) => (
             <option key={r.value} value={r.value}>{r.label}</option>
@@ -160,7 +160,7 @@ export default function Comptes() {
       {filtres.length === 0 ? (
         <EmptyState icon={UserCog} title="Aucun compte ne correspond" description="Modifiez les filtres ou créez un nouveau compte." />
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[900px]">
               <thead>
@@ -226,7 +226,7 @@ export default function Comptes() {
               required
               value={form.nom}
               onChange={(e) => setForm({ ...form, nom: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
             />
           </div>
           <div>
@@ -236,7 +236,7 @@ export default function Comptes() {
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
             />
           </div>
           <div>
@@ -245,7 +245,7 @@ export default function Comptes() {
               required
               value={form.poste}
               onChange={(e) => setForm({ ...form, poste: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
             />
           </div>
           <div>
@@ -254,7 +254,7 @@ export default function Comptes() {
               required
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm"
+              className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm"
             >
               {roles.map((r) => (
                 <option key={r.value} value={r.value}>{r.label}</option>
@@ -297,7 +297,7 @@ export default function Comptes() {
             <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>
               Annuler
             </Button>
-            <Button type="submit" variant="gold">
+            <Button type="submit" variant="vert">
               Enregistrer
             </Button>
           </div>
@@ -312,7 +312,7 @@ export default function Comptes() {
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setResetTarget(null)}>Annuler</Button>
-          <Button variant="gold" disabled={resetLoading} onClick={confirmReset}>
+          <Button variant="vert" disabled={resetLoading} onClick={confirmReset}>
             {resetLoading ? 'Envoi...' : 'Réinitialiser'}
           </Button>
         </div>
@@ -326,7 +326,7 @@ export default function Comptes() {
               L'envoi d'e-mail n'est pas configuré sur ce serveur. Communiquez ce mot de passe temporaire vous-même
               à <span className="font-medium">{credentialsInfo.email}</span> :
             </p>
-            <p className="rounded-xl border border-line bg-paper px-3 py-2.5 text-center font-mono text-sm text-ink">
+            <p className="rounded-md border border-line bg-paper px-3 py-2.5 text-center font-mono text-sm text-ink">
               {credentialsInfo.temporaryPassword}
             </p>
           </div>
@@ -338,7 +338,7 @@ export default function Comptes() {
           </p>
         )}
         <div className="mt-4 flex justify-end">
-          <Button variant="gold" onClick={() => setCredentialsInfo(null)}>Fermer</Button>
+          <Button variant="vert" onClick={() => setCredentialsInfo(null)}>Fermer</Button>
         </div>
       </Modal>
     </div>

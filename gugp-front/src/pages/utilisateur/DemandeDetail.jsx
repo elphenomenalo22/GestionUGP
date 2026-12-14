@@ -23,7 +23,7 @@ export default function DemandeDetail() {
         <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-0.5" aria-hidden="true" /> Mes demandes
       </Link>
 
-      <div className="rounded-2xl border border-line bg-surface shadow-soft p-5">
+      <div className="rounded-lg border border-line bg-surface shadow-soft p-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
           <div>
             <p className="font-mono text-xs text-muted">{demande.numero}</p>
@@ -58,14 +58,14 @@ export default function DemandeDetail() {
         </div>
 
         {demande.motif ? (
-          <div className="mt-4 rounded-xl bg-paper px-4 py-3">
+          <div className="mt-4 rounded-md bg-paper px-4 py-3">
             <p className="text-xs font-medium text-muted">Motif</p>
             <p className="mt-0.5 text-sm text-ink">{demande.motif}</p>
           </div>
         ) : null}
 
         {demande.statut === 'rejetee' ? (
-          <div className="mt-4 flex gap-2.5 rounded-xl bg-danger-bg px-4 py-3">
+          <div className="mt-4 flex gap-2.5 rounded-md bg-danger-bg px-4 py-3">
             <MessageSquareWarning size={16} className="mt-0.5 shrink-0 text-danger" />
             <div>
               <p className="text-xs font-medium text-danger">Motif du rejet</p>
@@ -75,12 +75,12 @@ export default function DemandeDetail() {
         ) : null}
 
         {demande.statut === 'approuvee' ? (
-          <div className="mt-5 flex items-center justify-between rounded-xl border border-gold/30 bg-gold-bg/50 px-4 py-3.5">
+          <div className="mt-5 flex items-center justify-between rounded-md border border-vert/30 bg-vert-bg/50 px-4 py-3.5">
             <div>
               <p className="text-sm font-medium text-ink">Bon {demande.bonNumero}</p>
               <p className="text-xs text-muted">Validé le {formatDate(demande.dateTraitement)}</p>
             </div>
-            <Link to={`/bon/${demande.id}`} target="_blank" className={buttonClasses('gold', 'sm')}>
+            <Link to={`/bon/${demande.id}`} target="_blank" className={buttonClasses('vert', 'sm')}>
               <FileCheck2 size={14} aria-hidden="true" /> Voir le bon
             </Link>
           </div>

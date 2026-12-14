@@ -23,7 +23,7 @@ export default function BonPrint() {
         <p className="max-w-sm text-sm text-muted">
           Le bon ne peut être consulté que pour une demande approuvée et générée.
         </p>
-        <Link to="/connexion" className="text-sm font-medium text-gold hover:text-gold-2">Revenir à la connexion</Link>
+        <Link to="/connexion" className="text-sm font-medium text-vert hover:text-vert-2">Revenir à la connexion</Link>
       </div>
     )
   }
@@ -37,7 +37,7 @@ export default function BonPrint() {
         <Link to={retour} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
           <ArrowLeft size={15} /> Retour
         </Link>
-        <Button variant="gold" icon={Printer} onClick={() => window.print()}>Imprimer</Button>
+        <Button variant="vert" icon={Printer} onClick={() => window.print()}>Imprimer</Button>
       </div>
 
       <div className="print-sheet mx-auto w-full max-w-[720px] border border-ink/15 bg-white p-10 text-sm shadow-sm">

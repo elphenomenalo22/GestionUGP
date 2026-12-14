@@ -67,7 +67,7 @@ export default function Rapports() {
               <Button variant="secondary" icon={Download} onClick={exportCsv} className="print:hidden">
                 Exporter en CSV
               </Button>
-              <Button variant="gold" icon={Printer} onClick={() => window.print()} className="print:hidden">
+              <Button variant="vert" icon={Printer} onClick={() => window.print()} className="print:hidden">
                 Imprimer en PDF
               </Button>
             </>
@@ -106,22 +106,22 @@ export default function Rapports() {
       <div className="mb-4 flex flex-wrap items-end gap-2.5 print:hidden">
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted">Du</label>
-          <input type="date" value={filters.du} onChange={(e) => setFilters({ ...filters, du: e.target.value })} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" />
+          <input type="date" value={filters.du} onChange={(e) => setFilters({ ...filters, du: e.target.value })} className="rounded-md border border-line bg-surface px-3 py-2.5 text-sm" />
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted">Au</label>
-          <input type="date" value={filters.au} onChange={(e) => setFilters({ ...filters, au: e.target.value })} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" />
+          <input type="date" value={filters.au} onChange={(e) => setFilters({ ...filters, au: e.target.value })} className="rounded-md border border-line bg-surface px-3 py-2.5 text-sm" />
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted">Demandeur</label>
-          <select value={filters.demandeurId} onChange={(e) => setFilters({ ...filters, demandeurId: e.target.value })} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm">
+          <select value={filters.demandeurId} onChange={(e) => setFilters({ ...filters, demandeurId: e.target.value })} className="rounded-md border border-line bg-surface px-3 py-2.5 text-sm">
             <option>Tous les demandeurs</option>
             {utilisateurs.map((u) => <option key={u.id} value={u.id}>{u.nom}</option>)}
           </select>
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted">Statut</label>
-          <select value={filters.statut} onChange={(e) => setFilters({ ...filters, statut: e.target.value })} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm">
+          <select value={filters.statut} onChange={(e) => setFilters({ ...filters, statut: e.target.value })} className="rounded-md border border-line bg-surface px-3 py-2.5 text-sm">
             <option>Tous les statuts</option>
             <option value="en_attente">En attente</option>
             <option value="approuvee">Approuvée</option>
@@ -130,7 +130,7 @@ export default function Rapports() {
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted">Article</label>
-          <select value={filters.articleId} onChange={(e) => setFilters({ ...filters, articleId: e.target.value })} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm">
+          <select value={filters.articleId} onChange={(e) => setFilters({ ...filters, articleId: e.target.value })} className="rounded-md border border-line bg-surface px-3 py-2.5 text-sm">
             <option>Tous les articles</option>
             {articles.map((a) => <option key={a.id} value={a.id}>{a.designation}</option>)}
           </select>
@@ -145,7 +145,7 @@ export default function Rapports() {
       {resultats.length === 0 ? (
         <EmptyState icon={FileBarChart} title="Aucun résultat" description="Ajustez les filtres pour élargir la recherche." />
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-muted">

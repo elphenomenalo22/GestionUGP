@@ -31,7 +31,7 @@ export default function Alertes() {
               <EmptyState icon={CircleCheck} title="Aucun article dans cette catégorie" description="Rien à signaler ici pour le moment." />
             ) : null
           ) : (
-            <div className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+            <div className="animate-fade-up overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-line text-left text-xs text-muted">

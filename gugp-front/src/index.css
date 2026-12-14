@@ -1,64 +1,78 @@
 @import "tailwindcss";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/source-serif-4/wght-italic.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
+/*
+ * Identité visuelle G-UGP : République togolaise.
+ * Couleurs du drapeau en aplats (aucun dégradé décoratif), papier chaud,
+ * typographie institutionnelle (Public Sans) et titres éditoriaux (Source Serif).
+ */
 @theme {
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Encre : bleu nuit profond (identité G-UGP) */
-  --color-ink: #141c33;
-  --color-ink-2: #0b1122;
-  --color-ink-3: #232e4f;
-  --color-muted: #616b84;
+  /* Encre : noir légèrement verdi */
+  --color-ink: #0f1d17;
+  --color-ink-2: #08130e;
+  --color-ink-3: #1d2e26;
+  --color-muted: #5a6761;
 
-  /* Or : accent chaleureux, assez sombre pour porter du texte blanc */
-  --color-gold: #b07716;
-  --color-gold-2: #8f600f;
-  --color-gold-soft: #f2c76e;
-  --color-gold-bg: #fbf3e2;
+  /* Drapeau du Togo */
+  --color-vert: #006a4e;
+  --color-vert-2: #00563f;
+  --color-vert-3: #003d2c;
+  --color-vert-bg: #e8f2ed;
+  --color-jaune: #ffce00;
+  --color-jaune-2: #e0b400;
+  --color-jaune-bg: #fff6cf;
+  --color-rouge: #d21034;
+  --color-rouge-2: #a70c29;
 
-  --color-paper: #f4f5f9;
-  --color-paper-2: #e9ecf3;
+  /* Papier */
+  --color-paper: #f5f4ef;
+  --color-paper-2: #eae8e0;
   --color-surface: #ffffff;
-  --color-line: #e2e6ef;
+  --color-line: #e2e0d7;
 
-  --color-ok: #16794a;
-  --color-ok-bg: #e6f5ec;
-  --color-warn: #b25a09;
-  --color-warn-bg: #fdf1e1;
-  --color-danger: #c0362f;
-  --color-danger-bg: #fdebea;
+  --color-ok: #0b7a4b;
+  --color-ok-bg: #e4f3ea;
+  --color-warn: #9a5400;
+  --color-warn-bg: #fdf1d8;
+  --color-danger: #c10f30;
+  --color-danger-bg: #fcebee;
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
-  --radius-2xl: 1.375rem;
+  /* Rayons nets, registre institutionnel */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
 
-  --shadow-soft: 0 1px 2px rgb(20 28 51 / 0.04), 0 6px 20px -8px rgb(20 28 51 / 0.1);
-  --shadow-lift: 0 2px 4px rgb(20 28 51 / 0.05), 0 18px 40px -14px rgb(20 28 51 / 0.22);
-  --shadow-glow: 0 8px 24px -6px rgb(176 119 22 / 0.45);
+  --shadow-soft: 0 1px 0 rgb(15 29 23 / 0.03), 0 1px 2px rgb(15 29 23 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(15 29 23 / 0.06), 0 16px 36px -16px rgb(15 29 23 / 0.28);
+  --shadow-glow: 0 1px 2px rgb(15 29 23 / 0.08);
 
-  --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
-  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
 
-  --animate-fade-up: fade-up 0.5s var(--ease-out-soft) backwards;
-  --animate-fade-in: fade-in 0.35s ease-out backwards;
-  --animate-scale-in: scale-in 0.28s var(--ease-out-soft) backwards;
-  --animate-pop: pop 0.35s var(--ease-spring);
-  --animate-slide-up: slide-up 0.4s var(--ease-out-soft) backwards;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-shimmer: shimmer 2.2s linear infinite;
-
+  --animate-fade-up: fade-up 0.6s var(--ease-out-soft) backwards;
+  --animate-fade-in: fade-in 0.4s ease-out backwards;
+  --animate-scale-in: scale-in 0.35s var(--ease-out-soft) backwards;
+  --animate-pop: pop 0.4s var(--ease-spring);
+  --animate-slide-up: slide-up 0.45s var(--ease-out-soft) backwards;
+  --animate-float: none;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rule: rule-in 0.9s var(--ease-in-out-expo) backwards;
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes fade-in {
@@ -66,25 +80,25 @@
   to { opacity: 1; }
 }
 @keyframes scale-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes pop {
   0% { transform: scale(1); }
-  40% { transform: scale(1.18); }
+  40% { transform: scale(1.22); }
   100% { transform: scale(1); }
 }
 @keyframes slide-up {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
-@keyframes float {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(2%, -3%, 0) scale(1.05); }
-}
 @keyframes shimmer {
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }
+}
+@keyframes rule-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 html {
@@ -92,26 +106,21 @@ html {
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'ss01', 'cv11';
 }
 
 body {
   background-color: var(--color-paper);
-  background-image:
-    radial-gradient(60rem 40rem at 110% -10%, rgb(242 199 110 / 0.16), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 110%, rgb(79 98 180 / 0.08), transparent 60%);
-  background-attachment: fixed;
 }
 
-
 ::selection {
-  background-color: var(--color-gold);
-  color: var(--color-surface);
+  background-color: var(--color-jaune);
+  color: var(--color-ink);
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
 }
-
 
 @layer base {
   *,
@@ -121,11 +130,19 @@ body {
   }
 
   h1, h2, h3 {
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
+  }
+
+  /* Titres de page : serif éditoriale */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    font-optical-sizing: auto;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-vert);
     outline-offset: 2px;
   }
 
@@ -138,24 +155,24 @@ body {
   input:not([type='checkbox']):not([type='radio']):not([type='range']):hover,
   select:hover,
   textarea:hover {
-    border-color: color-mix(in oklab, var(--color-ink) 22%, var(--color-line));
+    border-color: color-mix(in oklab, var(--color-ink) 28%, var(--color-line));
   }
   input:not([type='checkbox']):not([type='radio']):focus,
   select:focus,
   textarea:focus {
     outline: none;
-    border-color: var(--color-gold) !important;
-    box-shadow: 0 0 0 4px rgb(176 119 22 / 0.14);
+    border-color: var(--color-vert) !important;
+    box-shadow: 0 0 0 3px rgb(0 106 78 / 0.16);
   }
   select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23616b84' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a6761' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.7rem center;
     padding-right: 2.25rem !important;
   }
   input[type='checkbox'] {
-    accent-color: var(--color-gold);
+    accent-color: var(--color-vert);
   }
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button {
@@ -173,64 +190,107 @@ body {
 
   /* ---------- Tableaux ---------- */
   thead tr {
-    background-color: color-mix(in oklab, var(--color-paper) 70%, white);
+    background-color: var(--color-paper);
   }
   thead th {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-size: 0.66rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
+    color: var(--color-muted);
   }
   tbody tr {
     transition: background-color 0.15s ease;
   }
 }
 
+/* ---------- Motifs du drapeau ---------- */
+
+/* Liseré tricolore : rouge, vert, jaune en aplats */
+.tg-rule {
+  background: linear-gradient(
+    90deg,
+    var(--color-rouge) 0 14%,
+    var(--color-vert) 14% 62%,
+    var(--color-jaune) 62% 100%
+  );
+}
+
+/* Cinq bandes horizontales vert / jaune */
+.tg-bands {
+  background: linear-gradient(
+    180deg,
+    var(--color-vert) 0 20%,
+    var(--color-jaune) 20% 40%,
+    var(--color-vert) 40% 60%,
+    var(--color-jaune) 60% 80%,
+    var(--color-vert) 80% 100%
+  );
+}
+
+/* Trame fine de papier officiel */
+.tg-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Soulignement animé des liens */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s var(--ease-out-soft);
+}
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
 /* ---------- Apparitions en cascade ---------- */
 .stagger > * {
-  animation: fade-up 0.5s var(--ease-out-soft) backwards;
+  animation: fade-up 0.6s var(--ease-out-soft) backwards;
 }
 .stagger > *:nth-child(1) { animation-delay: 0ms; }
-.stagger > *:nth-child(2) { animation-delay: 40ms; }
-.stagger > *:nth-child(3) { animation-delay: 80ms; }
-.stagger > *:nth-child(4) { animation-delay: 120ms; }
-.stagger > *:nth-child(5) { animation-delay: 160ms; }
-.stagger > *:nth-child(6) { animation-delay: 200ms; }
-.stagger > *:nth-child(7) { animation-delay: 240ms; }
-.stagger > *:nth-child(8) { animation-delay: 280ms; }
-.stagger > *:nth-child(9) { animation-delay: 320ms; }
-.stagger > *:nth-child(n + 10) { animation-delay: 360ms; }
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 250ms; }
+.stagger > *:nth-child(7) { animation-delay: 300ms; }
+.stagger > *:nth-child(8) { animation-delay: 350ms; }
+.stagger > *:nth-child(9) { animation-delay: 400ms; }
+.stagger > *:nth-child(n + 10) { animation-delay: 450ms; }
 
-/* Lignes de tableau en cascade (tbody) */
 .stagger-rows > tr {
-  animation: fade-in 0.4s ease-out backwards;
+  animation: fade-up 0.5s var(--ease-out-soft) backwards;
 }
-.stagger-rows > tr:nth-child(2) { animation-delay: 30ms; }
-.stagger-rows > tr:nth-child(3) { animation-delay: 60ms; }
-.stagger-rows > tr:nth-child(4) { animation-delay: 90ms; }
-.stagger-rows > tr:nth-child(5) { animation-delay: 120ms; }
-.stagger-rows > tr:nth-child(n + 6) { animation-delay: 150ms; }
+.stagger-rows > tr:nth-child(2) { animation-delay: 35ms; }
+.stagger-rows > tr:nth-child(3) { animation-delay: 70ms; }
+.stagger-rows > tr:nth-child(4) { animation-delay: 105ms; }
+.stagger-rows > tr:nth-child(5) { animation-delay: 140ms; }
+.stagger-rows > tr:nth-child(6) { animation-delay: 175ms; }
+.stagger-rows > tr:nth-child(n + 7) { animation-delay: 210ms; }
 
-/* Texte en dégradé or */
-.text-gradient-gold {
-  background: linear-gradient(100deg, #f6d48a 0%, #e0a73c 45%, #f2c76e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Fond « verre » */
+/* Barre supérieure : surface pleine, légèrement translucide */
 .glass {
-  background-color: rgb(255 255 255 / 0.72);
-  backdrop-filter: saturate(1.6) blur(14px);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  background-color: rgb(245 244 239 / 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-/* Barre de défilement discrète */
+/* Squelette de chargement */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-paper-2) 25%, var(--color-paper) 50%, var(--color-paper-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--color-ink) 18%, transparent) transparent;
+  scrollbar-color: color-mix(in oklab, var(--color-ink) 22%, transparent) transparent;
 }
 .no-scrollbar {
   scrollbar-width: none;
@@ -255,18 +315,11 @@ body {
 }
 
 @keyframes notification-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
 .animate-notification-in {
-  animation: notification-in 0.25s ease-out;
+  animation: notification-in 0.3s var(--ease-out-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {

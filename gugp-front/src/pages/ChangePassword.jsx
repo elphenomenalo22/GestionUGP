@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate, Link } from 'react-router-dom'
 import { Eye, EyeOff, KeyRound, ArrowLeft } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import AuthBackdrop from '../components/AuthBackdrop'
-import Logo from '../components/Logo'
+import AuthLayout from '../components/AuthBackdrop'
 import Button from '../components/Button'
 
 const homeByRole = {
@@ -51,31 +50,32 @@ export default function ChangePassword() {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center px-4 py-12">
-      <AuthBackdrop />
-      <div className="animate-scale-in relative w-full max-w-md">
-        <div className="mb-6 flex items-center justify-between">
-          <Logo size={44} />
-          {!forced ? (
-            <Link to={homeByRole[currentUser.role] || '/connexion'} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-              <ArrowLeft size={15} aria-hidden="true" /> Retour
-            </Link>
-          ) : null}
-        </div>
-        <div className="rounded-3xl border border-white/10 bg-white p-6 text-ink shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] sm:p-8">
-        <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-gold/20 to-gold/5 text-gold-2">
-          <KeyRound size={22} aria-hidden="true" />
-        </span>
-        <h1 className="text-2xl font-bold text-ink">Changer de mot de passe</h1>
-        <p className="mt-1.5 text-sm text-muted">
+    <AuthLayout
+      eyebrow="Sécurité du compte"
+      title={['Un accès personnel,', <em key="e" className="font-normal italic text-jaune">bien protégé.</em>]}
+      text="Choisissez un mot de passe d'au moins 8 caractères, que vous n'utilisez nulle part ailleurs."
+    >
+        {!forced ? (
+          <Link
+            to={homeByRole[currentUser.role] || '/connexion'}
+            className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+          >
+            <ArrowLeft size={15} aria-hidden="true" /> Retour à l'application
+          </Link>
+        ) : null}
+        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-vert">
+          {forced ? 'Première connexion' : 'Mon compte'}
+        </p>
+        <h2 className="mt-2 font-display text-[2rem] font-semibold leading-tight tracking-[-0.02em] text-ink">Changer de mot de passe</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           {forced
             ? 'Pour des raisons de sécurité, vous devez choisir un nouveau mot de passe avant de continuer.'
             : 'Choisissez un nouveau mot de passe pour votre compte.'}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <div>
-            <label htmlFor="pwd-current" className="mb-1.5 block text-xs font-medium text-muted">Mot de passe actuel</label>
+            <label htmlFor="pwd-current" className="mb-1.5 block text-[0.8rem] font-semibold text-ink">Mot de passe actuel</label>
             <input
               id="pwd-current"
               type={showPasswords ? 'text' : 'password'}
@@ -84,12 +84,12 @@ export default function ChangePassword() {
               autoFocus
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full h-12 rounded-xl border border-line bg-paper/60 px-3.5 focus:bg-white text-sm text-ink focus:border-ink/40"
+              className="w-full h-12 rounded-md border border-line bg-surface px-3.5 text-[0.95rem] text-ink"
             />
           </div>
 
           <div>
-            <label htmlFor="pwd-new" className="mb-1.5 block text-xs font-medium text-muted">Nouveau mot de passe</label>
+            <label htmlFor="pwd-new" className="mb-1.5 block text-[0.8rem] font-semibold text-ink">Nouveau mot de passe</label>
             <div className="relative">
               <input
                 id="pwd-new"
@@ -98,7 +98,7 @@ export default function ChangePassword() {
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full h-12 rounded-xl border border-line bg-paper/60 px-3.5 focus:bg-white pr-10 text-sm text-ink focus:border-ink/40"
+                className="w-full h-12 rounded-md border border-line bg-surface px-3.5 pr-10 text-[0.95rem] text-ink"
               />
               <button
                 type="button"
@@ -112,7 +112,7 @@ export default function ChangePassword() {
           </div>
 
           <div>
-            <label htmlFor="pwd-confirm" className="mb-1.5 block text-xs font-medium text-muted">Confirmer le nouveau mot de passe</label>
+            <label htmlFor="pwd-confirm" className="mb-1.5 block text-[0.8rem] font-semibold text-ink">Confirmer le nouveau mot de passe</label>
             <input
               id="pwd-confirm"
               type={showPasswords ? 'text' : 'password'}
@@ -120,20 +120,18 @@ export default function ChangePassword() {
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full h-12 rounded-xl border border-line bg-paper/60 px-3.5 focus:bg-white text-sm text-ink focus:border-ink/40"
+              className="w-full h-12 rounded-md border border-line bg-surface px-3.5 text-[0.95rem] text-ink"
             />
           </div>
 
           {error ? (
-            <p role="alert" className="animate-scale-in rounded-xl border border-danger/25 bg-danger-bg px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>
+            <p role="alert" className="animate-scale-in border-l-[3px] border-danger bg-danger-bg px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>
           ) : null}
 
-          <Button type="submit" variant="gold" size="lg" icon={KeyRound} loading={loading} className="!mt-6 w-full">
+          <Button type="submit" variant="vert" size="lg" icon={KeyRound} loading={loading} className="!mt-6 w-full">
             {loading ? 'Enregistrement…' : 'Changer le mot de passe'}
           </Button>
         </form>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   )
 }

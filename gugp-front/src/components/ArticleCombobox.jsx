@@ -63,7 +63,7 @@ export default function ArticleCombobox({ articles, value, onChange, label = 'Ar
     return (
       <div>
         <p className="mb-1.5 block text-xs font-medium text-muted">{label}</p>
-        <div className="animate-scale-in flex items-center gap-3 rounded-xl border border-gold/40 bg-gold-bg/60 px-3.5 py-3 ring-4 ring-gold/10">
+        <div className="animate-scale-in flex items-center gap-3 rounded-md border border-vert/40 bg-vert-bg/60 px-3.5 py-3 ring-4 ring-vert/10">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-ink" title={selected.designation}>{selected.designation}</p>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
@@ -117,7 +117,7 @@ export default function ArticleCombobox({ articles, value, onChange, label = 'Ar
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="h-11 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-muted"
+          className="h-11 w-full rounded-md border border-line bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-muted"
         />
       </div>
 
@@ -126,7 +126,7 @@ export default function ArticleCombobox({ articles, value, onChange, label = 'Ar
           id={listId}
           role="listbox"
           aria-label="Articles"
-          className="scroll-thin animate-scale-in absolute inset-x-0 top-full z-30 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-lift"
+          className="scroll-thin animate-scale-in absolute inset-x-0 top-full z-30 mt-1.5 max-h-72 overflow-y-auto rounded-md border border-line bg-surface p-1.5 shadow-lift"
         >
           {results.length === 0 ? (
             <li className="flex items-center gap-2 px-3 py-4 text-sm text-muted">

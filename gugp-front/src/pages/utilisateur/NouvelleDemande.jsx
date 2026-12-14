@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Search,
@@ -25,6 +26,7 @@ import Modal from '../../components/Modal'
 import QuantityStepper from '../../components/QuantityStepper'
 import StockGauge from '../../components/StockGauge'
 import EmptyState from '../../components/EmptyState'
+import { ease, spring } from '../../components/motionPresets'
 
 function normalize(s) {
   return (s || '')
@@ -41,22 +43,58 @@ function plural(n, word) {
 /* Carte article                                                       */
 /* ------------------------------------------------------------------ */
 
-function ArticleCard({ article, quantite, onAdd, onChange, onRemove }) {
+/** Chiffre qui glisse verticalement à chaque changement. */
+function Rolling({ value, className = '' }) {
+  return (
+    <span className={`relative inline-flex overflow-hidden tabular ${className}`}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={value}
+          className="block"
+          initial={{ y: '-100%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '100%', opacity: 0 }}
+          transition={spring.snappy}
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  )
+}
+
+const ArticleCard = forwardRef(function ArticleCard({ article, quantite, onAdd, onChange, onRemove }, ref) {
   const inCart = quantite > 0
   const rupture = article.stock <= 0
   const level = stockLevel(article.stock, article.seuil)
   const cfg = stockLevelConfig[level]
 
   return (
-    <li
-      className={`group relative flex flex-col rounded-2xl border bg-surface p-4 transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-out-soft)] ${
+    <motion.li
+      ref={ref}
+      layout="position"
+      initial={{ opacity: 0, y: 16, scale: 0.98 }}
+      animate={{ opacity: rupture ? 0.55 : 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18 } }}
+      transition={{ duration: 0.45, ease: ease.out, layout: spring.soft }}
+      whileTap={rupture ? undefined : { scale: 0.985 }}
+      className={`group relative flex flex-col overflow-hidden rounded-lg border bg-surface p-4 transition-[border-color,background-color,box-shadow] duration-300 ${
         rupture
-          ? 'border-line opacity-60'
+          ? 'border-line'
           : inCart
-            ? 'border-gold/60 shadow-[0_0_0_4px_rgb(176_119_22/0.12),0_12px_28px_-14px_rgb(176_119_22/0.5)]'
-            : 'border-line shadow-soft hover:-translate-y-1 hover:border-ink/15 hover:shadow-lift'
+            ? 'border-vert bg-vert-bg/40'
+            : 'border-line hover:border-ink/30 hover:shadow-lift'
       }`}
     >
+      {/* Filet vert qui se déploie quand l'article est dans la demande */}
+      <motion.span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[3px] origin-top bg-vert"
+        initial={false}
+        animate={{ scaleY: inCart ? 1 : 0 }}
+        transition={{ duration: 0.4, ease: ease.out }}
+      />
+
       {/* Le bouton principal couvre toute la carte (::after) : un clic n'importe où ajoute 1. */}
       <button
         type="button"
@@ -69,31 +107,37 @@ function ArticleCard({ article, quantite, onAdd, onChange, onRemove }) {
               ? `Ajouter une unité de ${article.designation} (${quantite} dans la demande)`
               : `Ajouter ${article.designation} à la demande`
         }
-        className="text-left outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-gold disabled:cursor-not-allowed"
+        className="text-left outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-vert disabled:cursor-not-allowed"
       >
         <span className="flex items-start justify-between gap-2">
-          <span className="truncate rounded-full bg-paper-2 px-2 py-0.5 text-[0.68rem] font-semibold uppercase tracking-wide text-muted">
+          <span className="truncate text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-muted">
             {article.categorie}
           </span>
-          {inCart ? (
-            <span
-              key={quantite}
-              className="animate-pop flex h-6 min-w-6 items-center justify-center gap-0.5 rounded-full bg-gradient-to-b from-gold to-gold-2 px-1.5 text-xs font-bold text-white shadow-glow"
-              aria-hidden="true"
-            >
-              <Check size={12} strokeWidth={3} /> {quantite}
-            </span>
-          ) : (
-            <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${cfg.dot}`} aria-hidden="true" />
-          )}
+          <AnimatePresence initial={false} mode="popLayout">
+            {inCart ? (
+              <motion.span
+                key="qty"
+                initial={{ scale: 0, rotate: -20 }}
+                animate={{ scale: 1, rotate: 0 }}
+                exit={{ scale: 0 }}
+                transition={spring.bouncy}
+                className="flex h-6 min-w-6 items-center justify-center gap-0.5 rounded-sm bg-vert px-1.5 text-xs font-bold text-white"
+                aria-hidden="true"
+              >
+                <Check size={12} strokeWidth={3} /> <Rolling value={quantite} />
+              </motion.span>
+            ) : (
+              <motion.span key="dot" exit={{ scale: 0 }} className={`mt-1 h-2 w-2 shrink-0 rounded-full ${cfg.dot}`} aria-hidden="true" />
+            )}
+          </AnimatePresence>
         </span>
-        <span className="mt-3 line-clamp-2 block min-h-[2.5rem] text-[0.95rem] font-semibold leading-snug text-ink">
+        <span className="mt-3 line-clamp-2 block min-h-[2.6rem] text-[0.98rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
           {article.designation}
         </span>
         <span className="mt-1 block font-mono text-[0.7rem] text-muted">{article.reference}</span>
       </button>
 
-      <StockGauge stock={article.stock} seuil={article.seuil} className="mt-3.5" />
+      <StockGauge stock={article.stock} seuil={article.seuil} className="mt-4" />
 
       <div className="mt-3 flex min-h-10 items-center justify-between gap-2">
         <p className="min-w-0 text-xs text-muted">
@@ -106,27 +150,75 @@ function ArticleCard({ article, quantite, onAdd, onChange, onRemove }) {
           )}
         </p>
 
-        {inCart ? (
-          <div className="relative z-10 animate-scale-in">
-            <QuantityStepper
-              size="sm"
-              value={quantite}
-              max={article.stock}
-              label={article.designation}
-              onChange={onChange}
-              onDecrementBelowMin={onRemove}
-            />
-          </div>
-        ) : !rupture ? (
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 items-center gap-1 rounded-lg bg-ink px-3 text-xs font-semibold text-white shadow-[0_4px_12px_-4px_rgb(20_28_51/0.5)] transition-[transform,background-color] duration-200 group-hover:scale-105 group-hover:bg-gold"
-          >
-            <Plus size={14} strokeWidth={2.75} /> Ajouter
-          </span>
-        ) : null}
+        <AnimatePresence initial={false} mode="popLayout">
+          {inCart ? (
+            <motion.div
+              key="stepper"
+              className="relative z-10"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.3, ease: ease.out }}
+            >
+              <QuantityStepper
+                size="sm"
+                value={quantite}
+                max={article.stock}
+                label={article.designation}
+                onChange={onChange}
+                onDecrementBelowMin={onRemove}
+              />
+            </motion.div>
+          ) : !rupture ? (
+            <motion.span
+              key="add"
+              aria-hidden="true"
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              className="inline-flex h-8 items-center gap-1 overflow-hidden rounded-md border border-ink/15 px-3 text-xs font-semibold text-ink transition-[background-color,border-color,color] duration-300 group-hover:border-vert group-hover:bg-vert group-hover:text-white"
+            >
+              <Plus size={14} strokeWidth={2.75} className="transition-transform duration-300 group-hover:rotate-90" /> Ajouter
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
       </div>
-    </li>
+    </motion.li>
+  )
+})
+
+/* ------------------------------------------------------------------ */
+/* Trajectoire « vers le panier »                                      */
+/* ------------------------------------------------------------------ */
+
+function FlyLayer({ flights, onDone }) {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[80]" aria-hidden="true">
+      <AnimatePresence>
+        {flights.map((f) => {
+          const midX = (f.from.x + f.to.x) / 2
+          const midY = Math.min(f.from.y, f.to.y) - 120
+          return (
+            <motion.span
+              key={f.id}
+              className="absolute left-0 top-0 flex h-7 min-w-7 items-center justify-center rounded-sm bg-vert px-1.5 text-xs font-bold text-white shadow-lift"
+              initial={{ x: f.from.x - 14, y: f.from.y - 14, scale: 0.6, opacity: 0 }}
+              animate={{
+                x: [f.from.x - 14, midX - 14, f.to.x - 14],
+                y: [f.from.y - 14, midY - 14, f.to.y - 14],
+                scale: [0.6, 1.15, 0.5],
+                opacity: [0, 1, 0.9],
+                rotate: [0, -12, 0],
+              }}
+              transition={{ duration: 0.75, ease: [0.45, 0, 0.2, 1], times: [0, 0.45, 1] }}
+              onAnimationComplete={() => onDone(f.id)}
+            >
+              +1
+            </motion.span>
+          )
+        })}
+      </AnimatePresence>
+    </div>
   )
 }
 
@@ -134,28 +226,46 @@ function ArticleCard({ article, quantite, onAdd, onChange, onRemove }) {
 /* Panier de la demande                                                */
 /* ------------------------------------------------------------------ */
 
-function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, setMotif, onSubmit, submitting, error, onClose }) {
+function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, setMotif, onSubmit, submitting, error, onClose, iconRef, bump }) {
   const totalUnites = lignes.reduce((s, l) => s + l.quantite, 0)
 
   return (
     <div className="flex max-h-full flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <div className="flex items-center gap-3">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-ink-3 to-ink text-gold-soft">
+          <motion.div
+            ref={iconRef}
+            key={bump}
+            className="relative flex h-10 w-10 items-center justify-center rounded-md bg-vert-3 text-jaune"
+            animate={bump ? { scale: [1, 1.18, 0.94, 1], rotate: [0, -6, 4, 0] } : {}}
+            transition={{ duration: 0.5, ease: ease.out }}
+          >
             <ShoppingBag size={18} aria-hidden="true" />
-            {lignes.length > 0 ? (
-              <span
-                key={lignes.length}
-                className="animate-pop absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[0.68rem] font-bold text-white ring-2 ring-surface"
-              >
-                {lignes.length}
-              </span>
-            ) : null}
-          </div>
+            <AnimatePresence>
+              {lignes.length > 0 ? (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  transition={spring.bouncy}
+                  className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-sm bg-rouge px-1 text-[0.68rem] font-bold text-white ring-2 ring-surface"
+                >
+                  <Rolling value={lignes.length} />
+                </motion.span>
+              ) : null}
+            </AnimatePresence>
+          </motion.div>
           <div>
-            <h2 className="text-base font-semibold text-ink">Ma demande</h2>
+            <h2 className="font-display text-xl font-semibold leading-tight tracking-[-0.01em] text-ink">Ma demande</h2>
             <p className="text-xs text-muted">
-              {lignes.length === 0 ? 'Aucun article' : `${plural(lignes.length, 'article')} · ${plural(totalUnites, 'unité')}`}
+              {lignes.length === 0 ? (
+                'Aucun article'
+              ) : (
+                <>
+                  <Rolling value={lignes.length} /> article{lignes.length > 1 ? 's' : ''} · <Rolling value={totalUnites} /> unité
+                  {totalUnites > 1 ? 's' : ''}
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -185,12 +295,13 @@ function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, se
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-3">
         {lignes.length === 0 ? (
           <div className="flex flex-col items-center px-4 py-10 text-center">
-            <div className="relative mb-3">
-              <div className="absolute inset-0 scale-150 rounded-full bg-gold-soft/30 blur-xl" aria-hidden="true" />
-              <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-dashed border-gold/40 bg-gold-bg text-gold">
-                <MousePointerClick size={22} aria-hidden="true" />
-              </div>
-            </div>
+            <motion.div
+              className="mb-3 flex h-14 w-14 items-center justify-center rounded-md border border-dashed border-vert/50 bg-vert-bg text-vert"
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <MousePointerClick size={22} aria-hidden="true" />
+            </motion.div>
             <p className="text-sm font-semibold text-ink">Votre demande est vide</p>
             <p className="mt-1 max-w-[16rem] text-xs text-muted">
               Touchez une carte article pour l'ajouter. Chaque nouveau clic ajoute une unité.
@@ -198,14 +309,20 @@ function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, se
           </div>
         ) : (
           <ul className="space-y-2">
+            <AnimatePresence initial={false}>
             {lignes.map((ligne) => {
               const article = findArticle(ligne.articleId)
               if (!article) return null
               const depasse = ligne.quantite > article.stock
               return (
-                <li
+                <motion.li
                   key={ligne.articleId}
-                  className={`animate-scale-in rounded-xl border px-3 py-2.5 ${depasse ? 'border-danger/40 bg-danger-bg/50' : 'border-line bg-paper/50'}`}
+                  layout
+                  initial={{ opacity: 0, x: 28, height: 0 }}
+                  animate={{ opacity: 1, x: 0, height: 'auto' }}
+                  exit={{ opacity: 0, x: -28, height: 0, marginTop: 0, transition: { duration: 0.28, ease: ease.out } }}
+                  transition={{ duration: 0.4, ease: ease.out, layout: spring.soft }}
+                  className={`overflow-hidden rounded-md border px-3 py-2.5 ${depasse ? 'border-danger/40 bg-danger-bg/50' : 'border-line bg-paper/60'}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -239,14 +356,15 @@ function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, se
                       <TriangleAlert size={12} aria-hidden="true" /> Quantité supérieure au stock
                     </p>
                   ) : null}
-                </li>
+                </motion.li>
               )
             })}
+            </AnimatePresence>
           </ul>
         )}
       </div>
 
-      <div className="space-y-3 border-t border-line px-5 py-4">
+      <div className="space-y-3 border-t border-line bg-paper/50 px-5 py-4">
         <div>
           <label htmlFor="motif-demande" className="mb-1.5 block text-xs font-medium text-muted">
             Motif ou justification <span className="font-normal">(facultatif)</span>
@@ -257,16 +375,16 @@ function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, se
             onChange={(e) => setMotif(e.target.value)}
             rows={2}
             placeholder="Ex. fournitures pour l'atelier de la semaine prochaine"
-            className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted"
+            className="w-full resize-none rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted"
           />
         </div>
         {error ? (
-          <p role="alert" className="flex items-start gap-1.5 rounded-lg bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
+          <p role="alert" className="flex items-start gap-1.5 border-l-[3px] border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger">
             <TriangleAlert size={14} className="mt-px shrink-0" aria-hidden="true" /> {error}
           </p>
         ) : null}
         <Button
-          variant="gold"
+          variant="vert"
           size="lg"
           icon={Send}
           loading={submitting}
@@ -274,7 +392,7 @@ function CartPanel({ lignes, findArticle, onChange, onRemove, onClear, motif, se
           onClick={onSubmit}
           className="w-full"
         >
-          {submitting ? 'Envoi en cours…' : 'Soumettre la demande'}
+          {submitting ? 'Envoi en cours…' : 'Soumettre au gestionnaire'}
         </Button>
       </div>
     </div>
@@ -306,6 +424,11 @@ export default function NouvelleDemande() {
   const [cartOpen, setCartOpen] = useState(false)
   const [pendingProgramme, setPendingProgramme] = useState(null)
   const [announce, setAnnounce] = useState('')
+  const [flights, setFlights] = useState([])
+  const [bump, setBump] = useState(0)
+  const deskIconRef = useRef(null)
+  const mobileIconRef = useRef(null)
+  const flightId = useRef(0)
 
   // Article présélectionné depuis le catalogue (?article=…), appliqué une fois les articles chargés.
   useEffect(() => {
@@ -364,8 +487,33 @@ export default function NouvelleDemande() {
   const qtyById = useMemo(() => new Map(lignes.map((l) => [l.articleId, l.quantite])), [lignes])
   const totalUnites = lignes.reduce((s, l) => s + l.quantite, 0)
 
-  function addOne(article) {
+  function launchFlight(event) {
+    if (!event?.currentTarget || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const target = [deskIconRef.current, mobileIconRef.current].find((el) => el && el.getClientRects().length > 0)
+    const card = event.currentTarget.closest('li')
+    if (!target || !card) return
+    const from = card.getBoundingClientRect()
+    const to = target.getBoundingClientRect()
+    const id = ++flightId.current
+    setFlights((f) => [
+      ...f,
+      {
+        id,
+        from: { x: from.right - 32, y: from.top + 26 },
+        to: { x: to.left + to.width / 2, y: to.top + to.height / 2 },
+      },
+    ])
+  }
+
+  function landFlight(id) {
+    setFlights((f) => f.filter((x) => x.id !== id))
+    setBump((b) => b + 1)
+  }
+
+  function addOne(article, event) {
     if (article.stock <= 0) return
+    const current = qtyById.get(article.id) || 0
+    if (current < article.stock) launchFlight(event)
     setSubmitError('')
     setLignes((prev) => {
       const existing = prev.find((l) => l.articleId === article.id)
@@ -374,7 +522,6 @@ export default function NouvelleDemande() {
       }
       return [...prev, { articleId: article.id, quantite: 1 }]
     })
-    const current = qtyById.get(article.id) || 0
     setAnnounce(`${article.designation} : ${Math.min(article.stock, current + 1)} dans la demande`)
   }
 
@@ -484,14 +631,15 @@ export default function NouvelleDemande() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => requestProgrammeChange(p.id)}
-                      className={`flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all duration-200 ${
-                        active
-                          ? 'border-ink bg-gradient-to-b from-ink-3 to-ink text-white shadow-[0_6px_16px_-6px_rgb(20_28_51/0.5)]'
-                          : 'border-line bg-surface text-muted hover:border-ink/25 hover:text-ink'
+                      className={`relative flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                        active ? 'border-vert-3 text-white' : 'border-line bg-surface text-muted hover:border-ink/25 hover:text-ink'
                       }`}
                     >
-                      <FolderKanban size={15} className={active ? 'text-gold-soft' : ''} aria-hidden="true" />
-                      {p.nom}
+                      {active ? (
+                        <motion.span layoutId="programme-pill" className="absolute inset-0 rounded-[5px] bg-vert-3" transition={spring.snappy} aria-hidden="true" />
+                      ) : null}
+                      <FolderKanban size={15} className={`relative ${active ? 'text-jaune' : ''}`} aria-hidden="true" />
+                      <span className="relative">{p.nom}</span>
                     </button>
                   )
                 })}
@@ -511,7 +659,7 @@ export default function NouvelleDemande() {
                 onKeyDown={onSearchKeyDown}
                 aria-label="Rechercher un article"
                 placeholder="Rechercher un article par nom ou référence…"
-                className="h-12 w-full rounded-2xl border border-line bg-surface/95 pl-11 pr-12 text-[0.95rem] text-ink shadow-soft backdrop-blur placeholder:text-muted"
+                className="h-12 w-full rounded-md border border-line bg-surface pl-11 pr-12 text-[0.95rem] text-ink shadow-soft placeholder:text-muted"
               />
               {query ? (
                 <button
@@ -535,7 +683,7 @@ export default function NouvelleDemande() {
 
           {/* Catégories */}
           {categories.length > 1 ? (
-            <div className="no-scrollbar animate-fade-up -mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Catégories">
+            <LayoutGroup id="categories"><div className="no-scrollbar animate-fade-up -mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Catégories">
               {[['all', disponibles.length], ...categories].map(([cat, count]) => {
                 const active = categorie === cat
                 return (
@@ -544,18 +692,19 @@ export default function NouvelleDemande() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setCategorie(cat)}
-                    className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[0.8rem] font-medium transition-all duration-200 ${
-                      active
-                        ? 'border-gold/50 bg-gold-bg text-gold-2 shadow-[0_0_0_3px_rgb(176_119_22/0.1)]'
-                        : 'border-line bg-surface text-muted hover:border-ink/20 hover:text-ink'
+                    className={`relative flex shrink-0 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[0.8rem] font-semibold transition-colors duration-200 ${
+                      active ? 'border-vert text-white' : 'border-line bg-surface text-muted hover:border-ink/25 hover:text-ink'
                     }`}
                   >
-                    {cat === 'all' ? 'Tout' : cat}
-                    <span className={`tabular text-[0.7rem] ${active ? 'text-gold' : 'text-muted/70'}`}>{count}</span>
+                    {active ? (
+                      <motion.span layoutId="categorie-pill" className="absolute inset-0 bg-vert" transition={spring.snappy} aria-hidden="true" />
+                    ) : null}
+                    <span className="relative">{cat === 'all' ? 'Tout' : cat}</span>
+                    <span className={`relative tabular text-[0.7rem] ${active ? 'text-white/75' : 'text-muted/70'}`}>{count}</span>
                   </button>
                 )
               })}
-            </div>
+            </div></LayoutGroup>
           ) : null}
 
           {/* Grille */}
@@ -583,17 +732,19 @@ export default function NouvelleDemande() {
               }
             />
           ) : (
-            <ul className="stagger grid grid-cols-1 gap-3.5 sm:grid-cols-2 2xl:grid-cols-3" aria-label="Articles disponibles">
+            <ul className="relative grid grid-cols-1 gap-3.5 sm:grid-cols-2 2xl:grid-cols-3" aria-label="Articles disponibles">
+              <AnimatePresence mode="popLayout" initial={false}>
               {visibles.map((a) => (
                 <ArticleCard
                   key={a.id}
                   article={a}
                   quantite={qtyById.get(a.id) || 0}
-                  onAdd={() => addOne(a)}
+                  onAdd={(e) => addOne(a, e)}
                   onChange={(v) => setQuantite(a.id, v)}
                   onRemove={() => removeLigne(a.id)}
                 />
               ))}
+              </AnimatePresence>
             </ul>
           )}
         </section>
@@ -601,52 +752,81 @@ export default function NouvelleDemande() {
         {/* ---------- Panier (bureau) ---------- */}
         <aside
           aria-label="Ma demande"
-          className="animate-fade-up sticky top-20 hidden max-h-[calc(100dvh-6.5rem)] overflow-hidden rounded-2xl border border-line bg-surface shadow-lift lg:flex lg:flex-col"
+          className="animate-fade-up sticky top-20 hidden max-h-[calc(100dvh-6.5rem)] overflow-hidden rounded-lg border border-line bg-surface shadow-lift lg:flex lg:flex-col"
         >
-          <CartPanel {...cartProps} />
+          <div className="tg-rule h-[3px] shrink-0" aria-hidden="true" />
+          <CartPanel {...cartProps} iconRef={deskIconRef} bump={bump} />
         </aside>
       </div>
 
       {/* ---------- Barre panier (mobile) ---------- */}
-      {lignes.length > 0 && !cartOpen ? (
-        <div className="animate-fade-up fixed inset-x-3 bottom-3 z-40 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="flex w-full items-center justify-between gap-3 rounded-2xl bg-gradient-to-b from-ink-3 to-ink px-4 py-3 text-left text-white shadow-[0_18px_40px_-12px_rgb(11_17_34/0.7)] transition-transform active:scale-[0.98]"
+      <AnimatePresence>
+        {lignes.length > 0 && !cartOpen ? (
+          <motion.div
+            className="fixed inset-x-3 bottom-3 z-40 lg:hidden"
+            initial={{ y: 120 }}
+            animate={{ y: 0 }}
+            exit={{ y: 120 }}
+            transition={spring.soft}
           >
-            <span className="flex items-center gap-3">
-              <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-gold-soft">
-                <ShoppingBag size={18} aria-hidden="true" />
-                <span
-                  key={totalUnites}
-                  className="animate-pop absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[0.68rem] font-bold text-white"
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="flex w-full items-center justify-between gap-3 overflow-hidden rounded-lg bg-vert-3 px-4 py-3 text-left text-white shadow-lift transition-transform active:scale-[0.98]"
+            >
+              <span className="flex items-center gap-3">
+                <motion.span
+                  ref={mobileIconRef}
+                  key={bump}
+                  animate={bump ? { scale: [1, 1.2, 0.94, 1] } : {}}
+                  transition={{ duration: 0.45 }}
+                  className="relative flex h-10 w-10 items-center justify-center rounded-md bg-white/10 text-jaune"
                 >
-                  {lignes.length}
+                  <ShoppingBag size={18} aria-hidden="true" />
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-sm bg-rouge px-1 text-[0.68rem] font-bold text-white">
+                    <Rolling value={lignes.length} />
+                  </span>
+                </motion.span>
+                <span>
+                  <span className="block text-sm font-semibold">Voir ma demande</span>
+                  <span className="block text-xs text-white/60">
+                    {plural(lignes.length, 'article')} · {plural(totalUnites, 'unité')}
+                  </span>
                 </span>
               </span>
-              <span>
-                <span className="block text-sm font-semibold">Voir ma demande</span>
-                <span className="block text-xs text-white/60">
-                  {plural(lignes.length, 'article')} · {plural(totalUnites, 'unité')}
-                </span>
-              </span>
-            </span>
-            <ChevronUp size={20} className="text-gold-soft" aria-hidden="true" />
-          </button>
-        </div>
-      ) : null}
+              <ChevronUp size={20} className="text-jaune" aria-hidden="true" />
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {/* ---------- Tiroir panier (mobile) ---------- */}
-      {cartOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Ma demande">
-          <div className="animate-fade-in absolute inset-0 bg-ink-2/50 backdrop-blur-sm" onClick={() => setCartOpen(false)} aria-hidden="true" />
-          <div className="animate-slide-up absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl bg-surface shadow-lift">
-            <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-paper-2" aria-hidden="true" />
-            <CartPanel {...cartProps} onClose={() => setCartOpen(false)} />
+      <AnimatePresence>
+        {cartOpen ? (
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Ma demande">
+            <motion.div
+              className="absolute inset-0 bg-ink-2/55"
+              onClick={() => setCartOpen(false)}
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            />
+            <motion.div
+              className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-xl border-t-4 border-vert bg-surface shadow-lift"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ duration: 0.45, ease: ease.out }}
+            >
+              <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-paper-2" aria-hidden="true" />
+              <CartPanel {...cartProps} onClose={() => setCartOpen(false)} bump={bump} />
+            </motion.div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </AnimatePresence>
+
+      <FlyLayer flights={flights} onDone={landFlight} />
 
       {/* ---------- Changement de programme ---------- */}
       <Modal open={!!pendingProgramme} onClose={() => setPendingProgramme(null)} title="Changer de programme ?">
@@ -663,7 +843,7 @@ export default function NouvelleDemande() {
       {/* ---------- Stock insuffisant ---------- */}
       <Modal open={!!stockIssues} onClose={() => setStockIssues(null)} title="Stock insuffisant">
         <div className="flex gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-danger-bg text-danger">
             <PackageX size={20} aria-hidden="true" />
           </div>
           <p className="text-sm text-muted">
@@ -673,7 +853,7 @@ export default function NouvelleDemande() {
         </div>
         <ul className="mt-4 space-y-2">
           {stockIssues?.map(({ ligne, article }) => (
-            <li key={ligne.articleId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/30 bg-danger-bg px-3 py-2 text-sm">
+            <li key={ligne.articleId} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-danger/30 bg-danger-bg px-3 py-2 text-sm">
               <span className="font-medium text-ink">{article.designation}</span>
               <span className="tabular text-danger">
                 {ligne.quantite} demandé{ligne.quantite > 1 ? 's' : ''} / {article.stock} {uniteLabel(article.stock, article.unite)}
@@ -682,7 +862,7 @@ export default function NouvelleDemande() {
           ))}
         </ul>
         <div className="mt-5 flex justify-end">
-          <Button variant="gold" onClick={() => setStockIssues(null)}>Compris</Button>
+          <Button variant="vert" onClick={() => setStockIssues(null)}>Compris</Button>
         </div>
       </Modal>
     </div>
