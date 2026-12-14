@@ -1,4 +1,4 @@
-import { CircleCheck, CircleAlert, TriangleAlert, Clock3, XCircle, FileCheck2 } from 'lucide-react'
+import { CircleCheck, CircleAlert, TriangleAlert, Clock3, XCircle, FileCheck2, Ban } from 'lucide-react'
 
 export function stockLevel(stockActuel, seuil) {
   if (seuil <= 0) return 'normal'
@@ -52,6 +52,13 @@ export const demandeStatusConfig = {
     dot: 'bg-danger',
     bg: 'bg-danger-bg',
     icon: XCircle,
+  },
+  annulee: {
+    label: 'Annulée',
+    color: 'text-muted',
+    dot: 'bg-muted',
+    bg: 'bg-paper-2',
+    icon: Ban,
   },
 }
 

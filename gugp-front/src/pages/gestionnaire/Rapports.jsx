@@ -126,6 +126,7 @@ export default function Rapports() {
             <option value="en_attente">En attente</option>
             <option value="approuvee">Approuvée</option>
             <option value="rejetee">Rejetée</option>
+            <option value="annulee">Annulée</option>
           </select>
         </div>
         <div>

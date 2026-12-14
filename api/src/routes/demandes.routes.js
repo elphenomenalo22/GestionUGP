@@ -9,6 +9,14 @@ import { nouvelleDemandeEmail } from '../lib/emailTemplates.js'
 import { appUrl } from '../lib/mailer.js'
 
 const router = Router()
+
+function dejaTraiteeMessage(statut) {
+  return statut === 'annulee'
+    ? 'Cette demande a été annulée par le demandeur.'
+    : 'Cette demande a déjà été traitée.'
+}
+
+class DemandeDejaTraitee extends Error {}
 router.use(requireAuth)
 router.use(requirePasswordChanged)
 
@@ -101,6 +109,46 @@ router.post('/', async (req, res) => {
   res.status(201).json(toPublicDemande(demande))
 })
 
+// Le demandeur peut annuler sa propre demande tant qu'elle est en attente.
+// La demande est conservée (statut « annulée ») pour garder la trace et la
+// numérotation ; aucun stock n'est touché puisqu'elle n'a pas été approuvée.
+router.patch('/:id/annuler', requireRole('utilisateur'), async (req, res) => {
+  const motif = typeof req.body?.motif === 'string' ? req.body.motif.trim().slice(0, 500) : ''
+
+  // Mise à jour conditionnelle : évite qu'une demande approuvée au même
+  // instant par le gestionnaire soit annulée après coup.
+  const { count } = await prisma.demande.updateMany({
+    where: { id: req.params.id, demandeurId: req.user.id, statut: 'en_attente' },
+    data: { statut: 'annulee', dateTraitement: new Date(), motifAnnulation: motif || null },
+  })
+
+  const demande = await prisma.demande.findUnique({
+    where: { id: req.params.id },
+    include: { lignes: true, programme: true },
+  })
+  if (!demande || demande.demandeurId !== req.user.id) {
+    return res.status(404).json({ message: 'Demande introuvable.' })
+  }
+  if (count === 0) {
+    return res.status(409).json({
+      message:
+        demande.statut === 'annulee'
+          ? 'Cette demande est déjà annulée.'
+          : 'Cette demande vient d\'être traitée par le gestionnaire et ne peut plus être annulée.',
+    })
+  }
+
+  notifyProgrammeGestionnaires(demande.programmeId, {
+    type: 'demande.cancelled',
+    demandeId: demande.id,
+    numero: demande.numero,
+    demandeurNom: req.user.nom,
+    programmeNom: demande.programme.nom,
+  })
+
+  res.json(toPublicDemande(demande))
+})
+
 router.patch('/:id/approuver', requireRole('gestionnaire', 'admin'), async (req, res) => {
   const demande = await prisma.demande.findUnique({
     where: { id: req.params.id },
@@ -110,7 +158,7 @@ router.patch('/:id/approuver', requireRole('gestionnaire', 'admin'), async (req,
   if (!(await userHasProgrammeAccess(req.user, demande.programmeId))) {
     return res.status(403).json({ message: "Vous n'avez pas accès à ce programme." })
   }
-  if (demande.statut !== 'en_attente') return res.status(400).json({ message: 'Cette demande a déjà été traitée.' })
+  if (demande.statut !== 'en_attente') return res.status(409).json({ message: dejaTraiteeMessage(demande.statut) })
 
   const existingDemandes = await prisma.demande.findMany({ select: { bonNumero: true } })
   const bonNumero = nextBonNumero(existingDemandes, new Date().getFullYear())
@@ -120,31 +168,44 @@ router.patch('/:id/approuver', requireRole('gestionnaire', 'admin'), async (req,
   demande.lignes.forEach((l) => quantiteParArticle.set(l.articleId, (quantiteParArticle.get(l.articleId) || 0) + l.quantite))
   const articles = await prisma.article.findMany({ where: { id: { in: [...quantiteParArticle.keys()] } } })
 
-  const [, , updated] = await prisma.$transaction([
-    ...articles.map((article) =>
-      prisma.article.update({
-        where: { id: article.id },
-        data: { stock: Math.max(0, article.stock - quantiteParArticle.get(article.id)) },
+  // Transaction interactive : le passage à « approuvée » est conditionnel au
+  // statut « en attente », pour qu'une annulation (ou un rejet) survenue au
+  // même instant ne puisse pas être écrasée. Tout est annulé sinon.
+  let updated
+  try {
+    updated = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.demande.updateMany({
+        where: { id: demande.id, statut: 'en_attente' },
+        data: { statut: 'approuvee', traiteParId: req.user.id, dateTraitement: now, bonNumero },
       })
-    ),
-    prisma.mouvement.createMany({
-      data: demande.lignes.map((ligne) => ({
-        type: 'sortie',
-        articleId: ligne.articleId,
-        quantite: ligne.quantite,
-        date: now,
-        beneficiaire: demande.demandeur.poste,
-        document: bonNumero,
-        utilisateurId: req.user.id,
-        observation: `Sortie liée à ${demande.numero}`,
-      })),
-    }),
-    prisma.demande.update({
-      where: { id: demande.id },
-      data: { statut: 'approuvee', traiteParId: req.user.id, dateTraitement: now, bonNumero },
-      include: { lignes: true, programme: true },
-    }),
-  ])
+      if (count === 0) throw new DemandeDejaTraitee()
+      for (const article of articles) {
+        await tx.article.update({
+          where: { id: article.id },
+          data: { stock: Math.max(0, article.stock - quantiteParArticle.get(article.id)) },
+        })
+      }
+      await tx.mouvement.createMany({
+        data: demande.lignes.map((ligne) => ({
+          type: 'sortie',
+          articleId: ligne.articleId,
+          quantite: ligne.quantite,
+          date: now,
+          beneficiaire: demande.demandeur.poste,
+          document: bonNumero,
+          utilisateurId: req.user.id,
+          observation: `Sortie liée à ${demande.numero}`,
+        })),
+      })
+      return tx.demande.findUnique({ where: { id: demande.id }, include: { lignes: true, programme: true } })
+    })
+  } catch (err) {
+    if (err instanceof DemandeDejaTraitee) {
+      const actuelle = await prisma.demande.findUnique({ where: { id: demande.id }, select: { statut: true } })
+      return res.status(409).json({ message: dejaTraiteeMessage(actuelle?.statut) })
+    }
+    throw err
+  }
 
   articles
     .filter((article) => article.stock - quantiteParArticle.get(article.id) <= 0 && article.stock > 0)
@@ -169,13 +230,14 @@ router.patch('/:id/rejeter', requireRole('gestionnaire', 'admin'), async (req, r
   if (!(await userHasProgrammeAccess(req.user, demande.programmeId))) {
     return res.status(403).json({ message: "Vous n'avez pas accès à ce programme." })
   }
-  if (demande.statut !== 'en_attente') return res.status(400).json({ message: 'Cette demande a déjà été traitée.' })
+  if (demande.statut !== 'en_attente') return res.status(409).json({ message: dejaTraiteeMessage(demande.statut) })
 
-  const updated = await prisma.demande.update({
-    where: { id: req.params.id },
+  const { count } = await prisma.demande.updateMany({
+    where: { id: req.params.id, statut: 'en_attente' },
     data: { statut: 'rejetee', traiteParId: req.user.id, dateTraitement: new Date(), motifRejet: motifRejet.trim() },
-    include: { lignes: true, programme: true },
   })
+  const updated = await prisma.demande.findUnique({ where: { id: req.params.id }, include: { lignes: true, programme: true } })
+  if (count === 0) return res.status(409).json({ message: dejaTraiteeMessage(updated?.statut) })
   res.json(toPublicDemande(updated))
 })
 

@@ -27,6 +27,7 @@ enum DemandeStatut {
   en_attente
   approuvee
   rejetee
+  annulee
 }
 
 model User {
@@ -127,6 +128,7 @@ model Demande {
   dateTraitement DateTime?
   bonNumero     String?
   motifRejet    String?
+  motifAnnulation String?
 
   lignes        DemandeLigne[]
 }

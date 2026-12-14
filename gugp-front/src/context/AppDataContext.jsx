@@ -145,6 +145,15 @@ export function AppDataProvider({ children }) {
         return demande
       },
 
+      async annulerDemande(id, motif) {
+        try {
+          return await http.patch(`/demandes/${id}/annuler`, { motif })
+        } finally {
+          // Même en cas de refus (demande traitée entre-temps), on affiche l'état réel.
+          await refetchDemandes()
+        }
+      },
+
       async rejeterDemande(id, motifRejet) {
         const demande = await http.patch(`/demandes/${id}/rejeter`, { motifRejet })
         await refetchDemandes()

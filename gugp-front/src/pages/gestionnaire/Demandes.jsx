@@ -15,6 +15,7 @@ const filters = [
   { key: 'en_attente', label: 'En attente' },
   { key: 'approuvee', label: 'Approuvées' },
   { key: 'rejetee', label: 'Rejetées' },
+  { key: 'annulee', label: 'Annulées' },
   { key: 'toutes', label: 'Toutes' },
 ]
 

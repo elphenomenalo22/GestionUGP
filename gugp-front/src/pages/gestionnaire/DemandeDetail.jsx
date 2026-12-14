@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, X, FileCheck2, MessageSquareWarning, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Check, X, FileCheck2, MessageSquareWarning, TriangleAlert, Ban } from 'lucide-react'
 import { useAppData } from '../../context/AppDataContext'
 import { demandeStatusConfig } from '../../utils/status'
 import { formatDate } from '../../utils/format'
@@ -10,7 +10,7 @@ import Modal from '../../components/Modal'
 
 export default function DemandeDetail() {
   const { id } = useParams()
-  const { demandes, findUser, findArticle, approuverDemande, rejeterDemande } = useAppData()
+  const { demandes, loaded, findUser, findArticle, approuverDemande, rejeterDemande } = useAppData()
   const navigate = useNavigate()
   const [rejectOpen, setRejectOpen] = useState(false)
   const [motifRejet, setMotifRejet] = useState('')
@@ -18,6 +18,8 @@ export default function DemandeDetail() {
   const [actionError, setActionError] = useState('')
 
   const demande = demandes.find((d) => d.id === id)
+  // Données pas encore chargées (rechargement de la page) : on attend avant de rediriger.
+  if (!demande && !loaded) return null
   if (!demande) return <Navigate to="/gestion/demandes" replace />
 
   const demandeur = findUser(demande.demandeurId)
@@ -127,6 +129,16 @@ export default function DemandeDetail() {
             <Button variant="vert" icon={Check} loading={busy === 'approve'} onClick={handleApprove}>
               {busy === 'approve' ? 'Approbation…' : 'Approuver et générer le bon'}
             </Button>
+          </div>
+        ) : null}
+
+        {demande.statut === 'annulee' ? (
+          <div className="mt-5 flex gap-2.5 rounded-md bg-paper-2 px-4 py-3">
+            <Ban size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-medium text-muted">Annulée par le demandeur le {formatDate(demande.dateTraitement)}</p>
+              <p className="mt-0.5 text-sm text-ink">{demande.motifAnnulation || 'Aucune raison précisée.'}</p>
+            </div>
           </div>
         ) : null}
 

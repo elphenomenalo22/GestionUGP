@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { spring } from './motionPresets'
-import { ClipboardList, PackageX, X, BellRing } from 'lucide-react'
+import { ClipboardList, PackageX, X, BellRing, Ban } from 'lucide-react'
 import { getToken } from '../api/httpClient'
 import { useAppData } from '../context/AppDataContext'
 import { playNotificationSound } from '../utils/notificationSound'
@@ -153,6 +153,16 @@ export default function NotificationCenter() {
       }
       if (event.type === 'demande.created') {
         refreshRef.current.refreshDemandes().catch(() => {})
+      } else if (event.type === 'demande.cancelled') {
+        refreshRef.current.refreshDemandes().catch(() => {})
+        pushToast({
+          icon: Ban,
+          tone: 'danger',
+          title: 'Demande annulée',
+          body: [event.demandeurNom, event.numero].filter(Boolean).join(' · '),
+          href: `/gestion/demandes/${event.demandeId}`,
+          action: 'Voir',
+        })
       } else if (event.type === 'stock.depleted') {
         refreshRef.current.refreshArticles().catch(() => {})
         pushToast({

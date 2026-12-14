@@ -8,9 +8,10 @@ import PageHeader from '../../components/PageHeader'
 
 export default function ArticleDetail() {
   const { id } = useParams()
-  const { articles, mouvements, demandes, findUser, findProgramme } = useAppData()
+  const { articles, mouvements, demandes, loaded, findUser, findProgramme } = useAppData()
 
   const article = articles.find((a) => a.id === id)
+  if (!article && !loaded) return null
   if (!article) return <Navigate to="/gestion/articles" replace />
 
   const level = stockLevel(article.stock, article.seuil)

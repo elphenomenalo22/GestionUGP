@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, ClipboardList, FileCheck2 } from 'lucide-react'
+import { ChevronRight, ClipboardList, FileCheck2, Ban } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useAppData } from '../../context/AppDataContext'
 import { demandeStatusConfig } from '../../utils/status'
@@ -9,18 +9,21 @@ import StatusPill from '../../components/StatusPill'
 import PageHeader from '../../components/PageHeader'
 import EmptyState from '../../components/EmptyState'
 import Tabs from '../../components/Tabs'
+import AnnulerDemandeModal from '../../components/AnnulerDemandeModal'
 
 const filters = [
   { key: 'toutes', label: 'Toutes' },
   { key: 'en_attente', label: 'En attente' },
   { key: 'approuvee', label: 'Approuvées' },
   { key: 'rejetee', label: 'Rejetées' },
+  { key: 'annulee', label: 'Annulées' },
 ]
 
 export default function MesDemandes() {
   const { currentUser } = useAuth()
   const { demandes, findArticle } = useAppData()
   const [filter, setFilter] = useState('toutes')
+  const [aAnnuler, setAAnnuler] = useState(null)
 
   const mine = demandes
     .filter((d) => d.demandeurId === currentUser.id)
@@ -74,6 +77,16 @@ export default function MesDemandes() {
                     </td>
                     <td className="px-5 py-3 text-right">
                       <div className="flex items-center justify-end gap-3">
+                        {d.statut === 'en_attente' ? (
+                          <button
+                            type="button"
+                            onClick={() => setAAnnuler(d)}
+                            aria-label={`Annuler la demande ${d.numero}`}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-muted transition-colors hover:text-danger"
+                          >
+                            <Ban size={14} aria-hidden="true" /> Annuler
+                          </button>
+                        ) : null}
                         {d.statut === 'approuvee' ? (
                           <Link
                             to={`/bon/${d.id}`}
@@ -98,6 +111,8 @@ export default function MesDemandes() {
           </div>
         </div>
       )}
+
+      <AnnulerDemandeModal demande={aAnnuler} onClose={() => setAAnnuler(null)} />
     </div>
   )
 }

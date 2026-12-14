@@ -53,6 +53,14 @@ function pushContent(event) {
       tag: `rupture-${event.designation}`,
     }
   }
+  if (event.type === 'demande.cancelled') {
+    return {
+      title: 'Demande annulée par le demandeur',
+      body: `${event.demandeurNom} · ${event.numero} · ${event.programmeNom}`,
+      url: event.demandeId ? `/gestion/demandes/${event.demandeId}` : '/gestion/demandes',
+      tag: `demande-${event.demandeId || event.numero}`,
+    }
+  }
   if (event.type === 'test') {
     return {
       title: 'Notifications G-UGP activées',
